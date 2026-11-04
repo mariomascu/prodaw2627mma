@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Servicio extends Model
 {
-    // El orden de esta lista es el de las pestañas de Servicios y las secciones de Tarifas
+    // El orden de esta lista es el de las pestañas de Servicios y las secciones de su vista de lista
     public const TIPOS = [
         'masajes' => 'Masajes',
         'yoga'    => 'Yoga',

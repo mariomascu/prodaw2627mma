@@ -36,9 +36,9 @@
     }
     .hero-actions {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 1rem;
-        max-width: 640px;
+        max-width: 430px;
         margin: 0 auto;
     }
     /* Botones del hero: verde turquesa */
@@ -137,10 +137,6 @@
             <a href="{{ route('servicios') }}" class="action-card">
                 <i class="bi bi-grid-3x3-gap-fill"></i>
                 <span>{{ __('Servicios') }}</span>
-            </a>
-            <a href="{{ route('tarifas') }}" class="action-card">
-                <i class="bi bi-tag-fill"></i>
-                <span>{{ __('Tarifas') }}</span>
             </a>
             @auth
             <a href="{{ route('citas') }}" class="action-card">

@@ -126,6 +126,12 @@ class VersionSeeder extends Seeder
                 'Agenda con los nombres sobre un fondo suave y filas alternas.',
                 'Las versiones ya no se registran desde Configuración: el historial solo se consulta.',
             ]],
+            ['0.0.23', '2026-11-04', [
+                'Servicios se puede ver en tarjetas o en lista; la lista muestra todos los servicios agrupados por tipo.',
+                'Se quita la página de Tarifas, redundante con Servicios: su dirección lleva ahora a la vista de lista.',
+                'Tarjetas de servicio con el precio más grande y el botón «Lo quiero» en verde y de todo el ancho.',
+                'El botón del menú muestra solo las tres líneas.',
+            ]],
         ];
 
         foreach ($versiones as [$numero, $fecha, $cambios]) {

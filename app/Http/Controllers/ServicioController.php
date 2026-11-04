@@ -14,8 +14,17 @@ class ServicioController extends Controller
             $tipo = 'masajes';
         }
 
-        $servicios = Servicio::with('traducciones')->where('tipo', $tipo)->orderBy('orden')->get();
+        // Vista elegida: tarjetas de un tipo o lista con todos. Se recuerda durante la sesión.
+        if (in_array($request->get('vista'), ['tarjetas', 'lista'], true)) {
+            session(['servicios_vista' => $request->get('vista')]);
+        }
+        $vista = session('servicios_vista', 'tarjetas');
 
-        return view('servicios.index', compact('servicios', 'tipo'));
+        $servicios = Servicio::with('traducciones')
+            ->when($vista === 'tarjetas', fn ($q) => $q->where('tipo', $tipo))
+            ->orderBy('orden')
+            ->get();
+
+        return view('servicios.index', compact('servicios', 'tipo', 'vista'));
     }
 }

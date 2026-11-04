@@ -121,7 +121,7 @@
         flex: 1; margin-bottom: 1rem;
     }
     .servicio-meta {
-        display: flex; gap: .75rem; margin-bottom: 1rem;
+        display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem;
         flex-wrap: wrap;
     }
     .meta-chip {
@@ -129,20 +129,89 @@
         background: var(--selected-bg); color: var(--primary-dark);
         padding: .3rem .75rem; border-radius: 20px; font-size: .8rem; font-weight: 500;
     }
-    .meta-chip.precio { background: var(--salmon); color: #fff; }
+    .servicio-precio { margin-left: auto; font-size: 1.4rem; font-weight: 700; color: var(--primary-dark); white-space: nowrap; }
 
-    .btn-peq-servicio { font-size: .85rem; padding: .5rem 1.2rem; }
+    /* «Lo quiero» de las tarjetas: verde y de todo el ancho */
+    .btn-salmon.btn-peq-servicio { width: 100%; justify-content: center; background: var(--primary); font-size: .9rem; padding: .65rem 1.2rem; }
+    .btn-salmon.btn-peq-servicio:hover { background: var(--primary-dark); }
     .servicio-footer { border-top: 1px solid var(--selected-bg); padding-top: .75rem; }
+
+    /* Selector de vista: tarjetas o lista */
+    .selector-vista { display: flex; justify-content: flex-end; padding-top: 1.25rem; }
+    .selector-vista div { display: inline-flex; border: 2px solid var(--primary); border-radius: 25px; overflow: hidden; }
+    .selector-vista a {
+        display: inline-flex; align-items: center; gap: .4rem; padding: .4rem 1rem;
+        color: var(--primary); font-size: .85rem; font-weight: 500; text-decoration: none; transition: background .2s, color .2s;
+    }
+    .selector-vista a:hover { background: var(--selected-bg); }
+    .selector-vista a[aria-current=true] { background: var(--primary); color: #fff; }
+
+    /* Vista de lista */
+    .tarifas-section { padding-bottom: 4rem; }
+    .seccion-titulo {
+        display: flex; align-items: center; gap: .75rem;
+        font-family: 'Montez', cursive; font-size: 2rem;
+        color: var(--primary-dark); margin: 1.5rem 0 1.2rem;
+        padding-bottom: .5rem;
+        border-bottom: 3px solid var(--primary);
+        scroll-margin-top: 90px;
+    }
+    .seccion-titulo i { color: var(--primary); font-size: 1.8rem; }
+
+    .tarifa-card {
+        background: #fff; border-radius: 14px;
+        overflow: hidden; margin-bottom: 1rem;
+        box-shadow: 0 2px 10px rgba(52,130,137,.08);
+        border: 1px solid var(--selected-bg);
+    }
+    .tarifa-header {
+        width: 100%; padding: 1.1rem 1.4rem;
+        display: flex; align-items: center; justify-content: space-between;
+        cursor: pointer; user-select: none;
+        background: none; border: 0; font: inherit; text-align: left;
+        transition: background .18s;
+        gap: 1rem;
+    }
+    .tarifa-header:hover, .tarifa-header[aria-expanded=true] { background: var(--selected-bg); }
+    .tarifa-header:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+    .tarifa-titulo-wrap { display: flex; align-items: center; gap: .75rem; flex: 1; }
+    .tarifa-titulo { font-size: 1rem; font-weight: 600; color: var(--primary-dark); }
+
+    .tarifa-chips { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .chip {
+        display: inline-flex; align-items: center; gap: .25rem;
+        padding: .25rem .75rem; border-radius: 20px; font-size: .78rem; font-weight: 500;
+    }
+    .chip-dur { background: var(--selected-bg); color: var(--primary-dark); }
+    .chip-price { background: var(--salmon); color: #fff; }
+    .tarifa-header:hover .chip-dur, .tarifa-header[aria-expanded=true] .chip-dur { background: #fff; }
+
+    .tarifa-toggle { color: var(--primary); font-size: 1.2rem; transition: transform .3s; }
+    .tarifa-header[aria-expanded=true] .tarifa-toggle { transform: rotate(180deg); }
+
+    .tarifa-body { padding: 1rem 1.4rem 1.4rem; border-top: 1px solid var(--selected-bg); }
+    .tarifa-body p { font-size: .9rem; color: #555; line-height: 1.65; margin-bottom: 1rem; }
+    .tarifa-body a { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; }
 
     @media (max-width: 768px) {
         .tabs-nav { padding: 1rem; }
         .tab-btn { padding: .5rem 1.1rem; font-size: .8rem; }
         .servicios-grid { padding-top: 1.5rem; padding-bottom: 2rem; gap: 1rem; }
         .servicio-img { height: 180px; }
+        .selector-vista { justify-content: center; padding-top: 1rem; }
+        .tarifas-section { padding-bottom: 2.5rem; }
+        .seccion-titulo { font-size: 1.7rem; margin: 1.25rem 0 1rem; }
+        .tarifa-header { flex-wrap: wrap; padding: .9rem 1rem; gap: .5rem; }
+        .tarifa-titulo-wrap { flex-basis: calc(100% - 2rem); order: 1; }
+        .tarifa-toggle { order: 2; }
+        .tarifa-chips { order: 3; }
+        .tarifa-body { padding: .9rem 1rem 1.1rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
         .servicio-card { animation: none; opacity: 1; }
+        .selector-vista a, .tarifa-header, .tarifa-toggle { transition: none; }
         .servicio-img::before { display: none; }
         .servicio-img img { transition: opacity .3s; transform: none; filter: none; }
     }
@@ -159,8 +228,9 @@
 <div class="tabs-nav">
     @php $iconos = ['masajes' => 'bi-hand-index-thumb', 'yoga' => 'bi-flower1', 'cursos' => 'bi-mortarboard']; @endphp
     @foreach(\App\Models\Servicio::TIPOS as $clave => $nombre)
-        <a href="{{ route('servicios', ['tipo' => $clave]) }}"
-           class="tab-btn {{ $tipo === $clave ? 'active' : '' }}">
+        {{-- En la lista están todos los tipos: la pestaña lleva a su sección --}}
+        <a href="{{ $vista === 'lista' ? '#tipo-' . $clave : route('servicios', ['tipo' => $clave]) }}"
+           class="tab-btn {{ $vista === 'tarjetas' && $tipo === $clave ? 'active' : '' }}">
             <i class="bi {{ $iconos[$clave] }}"></i> {{ __($nombre) }}
         </a>
     @endforeach
@@ -168,6 +238,37 @@
 
 @php $descuento = auth()->user()?->nivel()['descuento'] ?? 0; @endphp
 <div class="container">
+    <nav class="selector-vista" aria-label="{{ __('Vista de los servicios') }}">
+        <div>
+            <a href="{{ route('servicios', ['tipo' => $tipo, 'vista' => 'tarjetas']) }}" @if($vista === 'tarjetas') aria-current="true" @endif><i class="bi bi-grid-3x3-gap-fill"></i> {{ __('Tarjetas') }}</a>
+            <a href="{{ route('servicios', ['tipo' => $tipo, 'vista' => 'lista']) }}{{ $tipo === array_key_first(\App\Models\Servicio::TIPOS) ? '' : '#tipo-' . $tipo }}" @if($vista === 'lista') aria-current="true" @endif><i class="bi bi-list-ul"></i> {{ __('Lista') }}</a>
+        </div>
+    </nav>
+
+    @if($vista === 'lista')
+    <div class="tarifas-section">
+        @php $porTipo = $servicios->groupBy('tipo'); @endphp
+        @foreach(['masajes' => 'bi-hand-index-thumb-fill', 'yoga' => 'bi-flower1', 'cursos' => 'bi-mortarboard-fill'] as $clave => $icono)
+            <h2 class="seccion-titulo" id="tipo-{{ $clave }}"><i class="bi {{ $icono }}"></i> {{ __(\App\Models\Servicio::TIPOS[$clave]) }}</h2>
+            @foreach($porTipo[$clave] ?? [] as $servicio)
+            <div class="tarifa-card">
+                <button type="button" class="tarifa-header" aria-expanded="false" aria-controls="tarifa-{{ $servicio->id }}">
+                    <span class="tarifa-titulo-wrap"><span class="tarifa-titulo">{{ $servicio->t('titulo') }}</span></span>
+                    <span class="tarifa-chips">
+                        <span class="chip chip-dur"><i class="bi bi-clock"></i> {{ $servicio->t('duracion') }}</span>
+                        <span class="chip chip-price"><i class="bi bi-tag"></i> {{ $servicio->t('precio') }}</span>
+                    </span>
+                    <i class="bi bi-chevron-down tarifa-toggle"></i>
+                </button>
+                <div class="tarifa-body" id="tarifa-{{ $servicio->id }}" hidden>
+                    <p>{{ $servicio->t('descripcion') }}</p>
+                    @include('reservar._boton')
+                </div>
+            </div>
+            @endforeach
+        @endforeach
+    </div>
+    @else
     <div class="servicios-grid">
         @forelse($servicios as $servicio)
         <article class="servicio-card" style="--i: {{ $loop->index }}">
@@ -194,9 +295,7 @@
                     <span class="meta-chip">
                         <i class="bi bi-clock"></i> {{ $servicio->t('duracion') }}
                     </span>
-                    <span class="meta-chip precio">
-                        <i class="bi bi-tag"></i> {{ $servicio->t('precio') }}
-                    </span>
+                    <span class="servicio-precio">{{ $servicio->t('precio') }}</span>
                 </div>
                 <div class="servicio-footer">
                     @include('reservar._boton', ['clase' => 'btn-peq-servicio'])
@@ -210,6 +309,7 @@
         </div>
         @endforelse
     </div>
+    @endif
 </div>
 
 @auth
@@ -222,6 +322,21 @@
 // Imágenes que ya estaban en caché antes de que se ejecutara el onload
 document.querySelectorAll('.servicio-img img').forEach(img => {
     if (img.complete && img.naturalWidth) img.parentElement.classList.add('is-loaded');
+});
+
+// Lista: al abrir un servicio se cierra el que estuviera abierto
+document.querySelectorAll('.tarifa-header').forEach(cabecera => {
+    cabecera.addEventListener('click', () => {
+        const abrir = cabecera.getAttribute('aria-expanded') !== 'true';
+        document.querySelectorAll('.tarifa-header[aria-expanded=true]').forEach(abierta => {
+            abierta.setAttribute('aria-expanded', 'false');
+            abierta.nextElementSibling.hidden = true;
+        });
+        if (abrir) {
+            cabecera.setAttribute('aria-expanded', 'true');
+            cabecera.nextElementSibling.hidden = false;
+        }
+    });
 });
 </script>
 @endpush

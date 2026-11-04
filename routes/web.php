@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ServicioController;
-use App\Http\Controllers\TarifaController;
 use App\Http\Controllers\CuestionarioController;
 use App\Http\Controllers\CitaController;
 use App\Http\Controllers\ProfileController;
@@ -20,8 +19,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 // Servicios
 Route::get('/servicios', [ServicioController::class, 'index'])->name('servicios');
 
-// Tarifas
-Route::get('/tarifas', [TarifaController::class, 'index'])->name('tarifas');
+// La antigua página de tarifas es ahora la vista de lista de Servicios
+Route::redirect('/tarifas', '/servicios?vista=lista');
 
 // Cambio de idioma (selector del header, footer y menú lateral)
 Route::get('/idioma/{codigo}', [IdiomaController::class, 'cambiar'])->name('idioma');

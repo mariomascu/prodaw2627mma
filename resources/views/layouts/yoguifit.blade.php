@@ -330,9 +330,6 @@
         <a href="{{ route('servicios') }}" class="{{ request()->routeIs('servicios') ? 'active' : '' }}">
             <i class="bi bi-grid-3x3-gap"></i> {{ __('Servicios') }}
         </a>
-        <a href="{{ route('tarifas') }}" class="{{ request()->routeIs('tarifas') ? 'active' : '' }}">
-            <i class="bi bi-tag"></i> {{ __('Tarifas') }}
-        </a>
         @auth
         <a href="{{ route('citas') }}" class="{{ request()->routeIs('citas') ? 'active' : '' }}">
             <i class="bi bi-clock-history"></i> {{ __('Mis citas') }}
@@ -372,7 +369,6 @@
                 <span class="btn-menu-texto">{{ Str::limit(Auth::user()->name, 18) }}</span>
             @else
                 <i class="bi bi-list"></i>
-                <span class="btn-menu-texto">{{ __('Menú') }}</span>
             @endauth
         </button>
     </div>
@@ -403,7 +399,6 @@
         <div class="menu-seccion">{{ __('Navegación') }}</div>
         <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'activo' : '' }}"><i class="bi bi-house-door"></i> {{ __('Inicio') }}</a>
         <a href="{{ route('servicios') }}" class="{{ request()->routeIs('servicios') ? 'activo' : '' }}"><i class="bi bi-grid-3x3-gap"></i> {{ __('Servicios') }}</a>
-        <a href="{{ route('tarifas') }}" class="{{ request()->routeIs('tarifas') ? 'activo' : '' }}"><i class="bi bi-tag"></i> {{ __('Tarifas') }}</a>
 
         @auth
             <div class="menu-seccion">{{ __('Mi cuenta') }}</div>
