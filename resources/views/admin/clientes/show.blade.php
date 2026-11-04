@@ -7,7 +7,11 @@
 <div class="container admin-wrap">
     <div class="admin-titulo">
         <h2><i class="bi bi-person-circle" style="color:var(--primary)"></i> {{ $cliente->name }}</h2>
-        <a href="{{ route('admin.clientes.index') }}" class="btn-outline-yf btn-peq"><i class="bi bi-arrow-left"></i> {{ __('Volver') }}</a>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+            <a href="{{ route('admin.clientes.index') }}" class="btn-outline-yf btn-peq"><i class="bi bi-arrow-left"></i> {{ __('Volver') }}</a>
+            <a href="{{ route('admin.clientes.edit', $cliente) }}" class="btn-primary-yf btn-peq"><i class="bi bi-pencil"></i> {{ __('Editar') }}</a>
+            @include('admin.clientes._eliminar')
+        </div>
     </div>
 
     <div class="caja">

@@ -117,6 +117,15 @@ class VersionSeeder extends Seeder
                 'Correo con los nuevos datos cuando se aprueba un cambio de cita.',
                 'Los correos se envían con Brevo y en el idioma de cada cliente.',
             ]],
+            ['0.0.22', '2026-11-04', [
+                'Panel de estadísticas completo: citas, ingresos, clientes y agenda, con comparación frente al periodo anterior.',
+                'Filtros por periodo, tipo de servicio, servicio, estado, sexo, objetivo y búsqueda de cliente.',
+                'Gráficas, contadores y mapa de calor animados que se actualizan sin recargar la página.',
+                'La administradora puede editar y eliminar clientes; al eliminar una cuenta, sus citas quedan anonimizadas.',
+                'Tabla de clientes reorganizada, con iconos y leyenda para el objetivo y la frecuencia.',
+                'Agenda con los nombres sobre un fondo suave y filas alternas.',
+                'Las versiones ya no se registran desde Configuración: el historial solo se consulta.',
+            ]],
         ];
 
         foreach ($versiones as [$numero, $fecha, $cambios]) {

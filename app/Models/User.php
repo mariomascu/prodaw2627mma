@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 #[Fillable(['name', 'username', 'email', 'telefono', 'password', 'sexo', 'objetivo', 'frecuencia', 'perfil_completado_at', 'idioma', 'google_id'])]
 #[Hidden(['password', 'remember_token', 'google_id'])]
@@ -36,6 +37,21 @@ class User extends Authenticatable implements HasLocalePreference
         'mensual'     => 'Una vez al mes',
         'quincenal'   => 'Cada dos semanas',
         'semanal'     => 'Semanalmente',
+    ];
+
+    // Iconos con los que se muestran las respuestas en la tabla de clientes
+    public const ICONOS_OBJETIVO = [
+        'relajacion'  => 'bi-flower1',
+        'dolor'       => 'bi-bandaid',
+        'rendimiento' => 'bi-lightning-charge',
+        'bienestar'   => 'bi-heart-pulse',
+    ];
+
+    public const ICONOS_FRECUENCIA = [
+        'primera_vez' => 'bi-stars',
+        'mensual'     => 'bi-1-circle',
+        'quincenal'   => 'bi-2-circle',
+        'semanal'     => 'bi-4-circle',
     ];
 
     // Niveles de fidelidad: [nombre, más de X sesiones reservadas, % de descuento]
@@ -112,6 +128,43 @@ class User extends Authenticatable implements HasLocalePreference
         }
 
         return null;
+    }
+
+    /**
+     * Citas que hay que resolver antes de poder eliminar al cliente: sesiones futuras,
+     * solicitudes de curso sin responder y cambios de cita pendientes.
+     */
+    public function citasPorResolver(): int
+    {
+        return $this->citas()
+            ->where('estado', '!=', 'cancelada')
+            ->whereNull('validada_at')
+            ->where(function ($q) {
+                $q->where('inicio', '>', now())
+                  ->orWhere(fn ($q) => $q->whereNull('inicio')->where('estado', 'pendiente'))
+                  ->orWhereHas('solicitudPendiente');
+            })
+            ->count();
+    }
+
+    /**
+     * Elimina la cuenta y anonimiza sus citas: se quitan los datos personales y se conservan
+     * el servicio, las fechas, los importes y el estado para el historial y las estadísticas.
+     */
+    public function eliminarYAnonimizar(): void
+    {
+        DB::transaction(function () {
+            $this->citas()->update([
+                'nombre' => Cita::NOMBRE_ANONIMO,
+                'telefono' => '',
+                'sexo' => null,
+                'respuesta_2' => null,
+                'respuesta_3' => null,
+                'notas' => null,
+            ]);
+
+            $this->delete();
+        });
     }
 
     /** Idioma en el que se le envían los correos (el que eligió en la web). */

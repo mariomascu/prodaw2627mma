@@ -83,15 +83,17 @@ Route::get('/terminos-condiciones', [HomeController::class, 'terminosCondiciones
 // Panel de administración
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/estadisticas', [Admin\DashboardController::class, 'datos'])->name('estadisticas');
     Route::get('/clientes', [Admin\ClienteController::class, 'index'])->name('clientes.index');
     Route::get('/clientes/{cliente}', [Admin\ClienteController::class, 'show'])->name('clientes.show');
+    Route::get('/clientes/{cliente}/edit', [Admin\ClienteController::class, 'edit'])->name('clientes.edit');
+    Route::put('/clientes/{cliente}', [Admin\ClienteController::class, 'update'])->name('clientes.update');
+    Route::delete('/clientes/{cliente}', [Admin\ClienteController::class, 'destroy'])->name('clientes.destroy');
     Route::patch('/citas/{cita}', [Admin\CitaController::class, 'update'])->name('citas.update');
     Route::resource('servicios', Admin\ServicioController::class)->except('show');
 
     // Configuración (pestañas: versiones, idiomas, centro)
     Route::get('/configuracion', [Admin\ConfiguracionController::class, 'index'])->name('configuracion');
-    Route::post('/configuracion/versiones', [Admin\ConfiguracionController::class, 'guardarVersion'])->name('configuracion.versiones.store');
-    Route::delete('/configuracion/versiones/{version}', [Admin\ConfiguracionController::class, 'eliminarVersion'])->name('configuracion.versiones.destroy');
     Route::put('/configuracion/idiomas', [Admin\ConfiguracionController::class, 'guardarIdiomas'])->name('configuracion.idiomas');
     Route::put('/configuracion/centro', [Admin\ConfiguracionController::class, 'guardarCentro'])->name('configuracion.centro');
     Route::put('/configuracion/horario', [Admin\ConfiguracionController::class, 'guardarHorario'])->name('configuracion.horario');

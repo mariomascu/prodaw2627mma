@@ -15,7 +15,7 @@
     .dia { background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(52,130,137,.08); padding: .9rem 1rem; }
     .dia h4 { font-size: .92rem; color: var(--primary-dark); margin-bottom: .6rem; text-transform: capitalize; }
     .horas { display: flex; flex-direction: column; gap: .3rem; }
-    .hora-fila { display: flex; align-items: center; gap: .5rem; }
+    .hora-fila { display: flex; align-items: stretch; gap: .35rem; }
     .hora-fila form { margin: 0; }
     .hora {
         width: 58px; flex-shrink: 0; padding: .3rem 0; border-radius: 6px; border: none; font-family: 'Geologica', sans-serif;
@@ -25,8 +25,15 @@
     .hora-bloqueada, .leyenda .hora-bloqueada { background: #e6e6e6; color: #888; text-decoration: line-through; }
     .hora-reservada, .leyenda .hora-reservada { background: var(--primary); color: #fff; cursor: default; }
     .hora-apartada, .leyenda .hora-apartada { background: #f7d58b; color: #6b4a00; cursor: default; }
-    .hora-detalle { font-size: .8rem; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hora-detalle a { color: var(--primary); }
+    /* El nombre va sobre un tono más flojo que el de su hora, alterno para distinguir cada fila */
+    .hora-detalle {
+        flex: 1; min-width: 0; padding: .3rem .6rem; border-radius: 6px; background: #CFE4E5;
+        font-size: .8rem; color: var(--primary-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .hora-fila:nth-child(even) .hora-detalle { background: #E6F1F2; }
+    .hora-detalle-apartada { background: #FBE7BE; }
+    .hora-fila:nth-child(even) .hora-detalle-apartada { background: #FDF3DC; }
+    .hora-detalle a { color: var(--primary-dark); font-weight: 600; }
 
     .solicitud { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; padding: .7rem 0; border-bottom: 1px solid var(--selected-bg); font-size: .9rem; }
     .solicitud:last-child { border-bottom: none; }
@@ -47,7 +54,13 @@
             @foreach($solicitudes as $solicitud)
                 <div class="solicitud">
                     <div class="texto">
-                        <strong><a href="{{ route('admin.clientes.show', $solicitud->cita->user) }}" style="color:var(--primary)">{{ $solicitud->cita->user->name }}</a></strong>
+                        <strong>
+                            @if($solicitud->cita->user)
+                                <a href="{{ route('admin.clientes.show', $solicitud->cita->user) }}" style="color:var(--primary)">{{ $solicitud->cita->user->name }}</a>
+                            @else
+                                {{ $solicitud->cita->nombre }}
+                            @endif
+                        </strong>
                         · {{ $solicitud->cita->servicio->titulo ?? __('Sin servicio') }}<br>
                         {{ $solicitud->cita->inicio?->translatedFormat('D j M, H:i') }}
                         <i class="bi bi-arrow-right"></i>
@@ -112,7 +125,7 @@
                             <div class="hora-fila">
                                 @if($cita)
                                     <span class="hora {{ $franja->ocupacion->solicitud_cambio_id ? 'hora-apartada' : 'hora-reservada' }}">{{ $franja->inicio->format('H:i') }}</span>
-                                    <span class="hora-detalle">
+                                    <span class="hora-detalle {{ $franja->ocupacion->solicitud_cambio_id ? 'hora-detalle-apartada' : '' }}" title="{{ $cita->user->name ?? $cita->nombre }} · {{ $cita->servicio->titulo ?? '' }}">
                                         @if($cita->user)
                                             <a href="{{ route('admin.clientes.show', $cita->user) }}">{{ $cita->user->name }}</a>
                                         @else

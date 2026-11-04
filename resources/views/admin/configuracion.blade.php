@@ -3,7 +3,7 @@
 
 @push('styles')
 <style>
-    .pestanas { display: flex; gap: .25rem; border-bottom: 2px solid var(--selected-bg); margin-bottom: 1.5rem; overflow-x: auto; }
+    .pestanas { display: flex; gap: .25rem; border-bottom: 2px solid var(--selected-bg); margin-bottom: 1.5rem; overflow-x: auto; overflow-y: hidden; }
     .pestanas a {
         padding: .75rem 1.25rem; text-decoration: none; color: #777; font-size: .92rem; white-space: nowrap;
         border-bottom: 3px solid transparent; margin-bottom: -2px; display: flex; align-items: center; gap: .4rem;
@@ -55,29 +55,6 @@
     {{-- ──────── PESTAÑA VERSIONES ──────── --}}
     @if($pestana === 'versiones')
         <div class="caja">
-            <h3><i class="bi bi-plus-circle"></i> {{ __('Registrar una versión') }}</h3>
-            <form method="POST" action="{{ route('admin.configuracion.versiones.store') }}">
-                @csrf
-                <div class="rejilla-2">
-                    <div class="campo">
-                        <label for="numero">{{ __('Número de versión') }}</label>
-                        <input type="text" id="numero" name="numero" value="{{ old('numero') }}" placeholder="0.0.12" required>
-                    </div>
-                    <div class="campo">
-                        <label for="fecha">{{ __('Fecha') }}</label>
-                        <input type="date" id="fecha" name="fecha" value="{{ old('fecha', now()->format('Y-m-d')) }}" required>
-                    </div>
-                </div>
-                <div class="campo">
-                    <label for="cambios">{{ __('Cambios') }}</label>
-                    <textarea id="cambios" name="cambios" rows="4" required placeholder="{{ __('Un cambio por línea') }}">{{ old('cambios') }}</textarea>
-                    <div class="ayuda">{{ __('Escribe un cambio por línea.') }}</div>
-                </div>
-                <button type="submit" class="btn-salmon"><i class="bi bi-check-lg"></i> {{ __('Guardar versión') }}</button>
-            </form>
-        </div>
-
-        <div class="caja">
             <h3><i class="bi bi-clock-history"></i> {{ __('Historial de versiones') }}</h3>
             @forelse($versiones as $version)
                 <div class="version-item {{ $loop->first ? 'actual' : '' }}">
@@ -85,12 +62,6 @@
                         <span class="version-numero">{{ $version->numero }}</span>
                         <span class="version-fecha">{{ $version->fecha->format('d/m/Y') }}</span>
                         @if($loop->first) <span class="etiqueta-actual">{{ __('Actual') }}</span> @endif
-                        <form method="POST" action="{{ route('admin.configuracion.versiones.destroy', $version) }}" style="margin-left:auto"
-                              onsubmit="return confirm(@js(__('¿Eliminar la versión :numero?', ['numero' => $version->numero])))">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn-peligro" title="{{ __('Eliminar') }}"><i class="bi bi-trash"></i></button>
-                        </form>
                     </div>
                     <ul>
                         @foreach($version->listaCambios() as $cambio)

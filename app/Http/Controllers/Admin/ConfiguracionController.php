@@ -22,30 +22,6 @@ class ConfiguracionController extends Controller
         return view('admin.configuracion', compact('pestana', 'versiones'));
     }
 
-    public function guardarVersion(Request $request)
-    {
-        $datos = $request->validate([
-            'numero'  => ['required', 'string', 'max:20', 'regex:/^\d+\.\d+\.\d+$/', 'unique:versiones,numero'],
-            'fecha'   => ['required', 'date'],
-            'cambios' => ['required', 'string', 'max:5000'],
-        ], [
-            'numero.regex' => __('El número de versión debe tener el formato 0.0.0.'),
-        ]);
-
-        Version::create($datos);
-
-        return redirect()->route('admin.configuracion', ['pestana' => 'versiones'])
-            ->with('success', __('Versión :numero registrada.', ['numero' => $datos['numero']]));
-    }
-
-    public function eliminarVersion(Version $version)
-    {
-        $version->delete();
-
-        return redirect()->route('admin.configuracion', ['pestana' => 'versiones'])
-            ->with('success', __('Versión eliminada.'));
-    }
-
     public function guardarIdiomas(Request $request)
     {
         $codigos = array_keys(Ajuste::IDIOMAS);

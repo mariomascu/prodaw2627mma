@@ -86,22 +86,24 @@ class IdiomaYConfiguracionTest extends TestCase
         }
     }
 
-    public function test_el_admin_registra_una_version_y_pasa_a_ser_la_actual(): void
+    public function test_las_versiones_solo_se_consultan_desde_el_panel(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
         Version::create(['numero' => '0.0.9', 'fecha' => '2026-10-12', 'cambios' => 'Antes']);
-
-        $this->actingAs($admin)->post(route('admin.configuracion.versiones.store'), [
-            'numero' => '0.0.10', 'fecha' => '2026-10-12', 'cambios' => "Uno\nDos",
-        ])->assertRedirect();
+        $version = Version::create(['numero' => '0.0.10', 'fecha' => '2026-10-12', 'cambios' => "Uno\nDos"]);
 
         // 0.0.10 es mayor que 0.0.9 aunque como texto sea "menor"
         $this->assertSame('0.0.10', Version::actual()->numero);
         $this->assertSame(['Uno', 'Dos'], Version::actual()->listaCambios());
 
-        $this->actingAs($admin)->post(route('admin.configuracion.versiones.store'), [
-            'numero' => 'uno', 'fecha' => '2026-10-12', 'cambios' => 'x',
-        ])->assertSessionHasErrors('numero');
+        $this->actingAs($admin)->get(route('admin.configuracion', ['pestana' => 'versiones']))
+            ->assertOk()
+            ->assertSee('0.0.10')
+            ->assertDontSee('name="numero"', false);
+
+        $this->post('/admin/configuracion/versiones', ['numero' => '0.0.11', 'fecha' => '2026-10-12', 'cambios' => 'x'])->assertStatus(404);
+        $this->delete("/admin/configuracion/versiones/{$version->id}")->assertStatus(404);
+        $this->assertSame(2, Version::count());
     }
 
     public function test_el_admin_cambia_los_idiomas_y_los_datos_del_centro(): void

@@ -7,6 +7,9 @@ use Illuminate\Support\Str;
 
 class Cita extends Model
 {
+    // Nombre que queda en las citas de un cliente que ha eliminado su cuenta
+    public const NOMBRE_ANONIMO = 'Cliente eliminado';
+
     protected $fillable = [
         'user_id', 'servicio_id', 'nombre', 'telefono',
         'sexo', 'respuesta_2', 'respuesta_3', 'estado', 'notas',
