@@ -32,7 +32,7 @@ Web de **YoguiFit**, centro de terapia deportiva y masaje Thai Fusión. Proyecto
 | `/cuestionario` (GET/POST) | `CuestionarioController` | Se responde **una sola vez**, tras registrarse (sexo, objetivo, frecuencia, teléfono); se guarda en `users` |
 | `/servicios/{servicio}/imagen` | `ServicioImagenController` | Sirve la imagen guardada en PostgreSQL |
 | `/mis-citas` | `CitaController@index` | Requiere login |
-| `/admin`, `/admin/clientes`, `/admin/servicios` | `Admin\*` | Panel: estadísticas, clientes (y estado de sus citas) y CRUD de servicios. Middleware `admin` |
+| `/admin`, `/admin/clientes`, `/admin/servicios` | `Admin\*` | Panel: estadísticas (`app/Services/Estadisticas.php`, con filtros; `/admin/estadisticas` da el JSON), clientes (editar, eliminar y estado de sus citas; no se eliminan si tienen citas por resolver, `User::citasPorResolver()`; al eliminar una cuenta, también desde el perfil, `User::eliminarYAnonimizar()` quita los datos personales de sus citas) y CRUD de servicios. Middleware `admin` |
 | `/contacto`, `/donde-estamos`, `/acerca-de`, `/aviso-legal`, `/politica-privacidad`, `/terminos-condiciones` | `HomeController` | Páginas informativas (`resources/views/info/`) |
 | `/login`, `/register`, `/profile`… | Breeze | `routes/auth.php` |
 
@@ -81,7 +81,7 @@ Sesiones, caché y colas usan el driver `database` (tablas en Neon).
 ## Versiones y configuración
 
 - La versión de la app es la última de la tabla `versiones` (se muestra en el menú lateral y en el pie). El historial está en `database/seeders/VersionSeeder.php`, desde 0.0.1 (commit inicial).
-- **Cada entrega sube la versión** (0.0.13 → 0.0.14…): añadir la entrada en `VersionSeeder` y ejecutar `php artisan db:seed --class=VersionSeeder --force` (solo añade las que falten). También se pueden registrar desde Panel → Configuración → Versiones.
+- **Cada entrega sube la versión** (0.0.13 → 0.0.14…): añadir la entrada en `VersionSeeder` y ejecutar `php artisan db:seed --class=VersionSeeder --force` (solo añade las que falten). Se registran solo por esta vía, nunca desde el panel: Configuración → Versiones únicamente muestra el historial.
 - Panel → Configuración (solo admin): pestañas **Versiones**, **Idiomas** (activos y por defecto) y **Datos del centro** (teléfono, correo, dirección, Instagram; tabla `ajustes`, se leen con `Ajuste::valor('centro_telefono')`).
 - Menú lateral (`layouts/yoguifit.blade.php`): nombre del usuario, enlaces, selector de idioma con banderas (`public/img/banderas/`), versión y «Cerrar sesión».
 - El logo monocromo se pinta con la clase `.logo-icono` (máscara CSS sobre `public/img/logo_yoguifit.webp`; toma el color del texto).
