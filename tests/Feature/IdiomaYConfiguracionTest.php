@@ -120,7 +120,10 @@ class IdiomaYConfiguracionTest extends TestCase
             'centro_email' => 'hola@example.com', 'centro_direccion' => 'Calle Nueva 1', 'centro_instagram' => 'yoguifit',
         ])->assertRedirect();
 
-        $this->get(route('contacto'))->assertSee('+34 600 111 222')->assertSee('hola@example.com');
+        // El teléfono sale en Contacto; el email ya no se publica ahí (está el formulario),
+        // pero sigue en el aviso legal, donde la ley obliga a ponerlo (LSSI art. 10)
+        $this->get(route('contacto'))->assertSee('+34 600 111 222')->assertDontSee('hola@example.com');
+        $this->get(route('aviso-legal'))->assertSee('hola@example.com');
     }
 
     public function test_el_admin_guarda_traducciones_de_un_servicio(): void

@@ -9,6 +9,7 @@ class HomeController extends Controller
     /**
      * Portada. Le pasa a la vista:
      * - $diapositivas: las imágenes y textos del slider del hero (public/img/…).
+     *   'foco' es la parte de la foto que se ve al recortarla; 'foco_movil' (opcional), la del móvil.
      *   El slider lo mueve resources/js/hero-slider.js (JavaScript propio, sin librerías).
      * - $masajes: los tres primeros masajes del catálogo (los mismos que en /servicios).
      * - $hayCursos: si hay algún curso publicado, para enlazar el aviso de admisión.
@@ -18,7 +19,7 @@ class HomeController extends Controller
     {
         $diapositivas = [
             [
-                'imagen'   => 'img/masaje_tradicional_suelo.webp',
+                'imagen'   => 'img/home/banner-home-terapeuta.webp',
                 'alt'      => __('Masajista aplicando presión con las palmas sobre la espalda de una clienta tumbada en la camilla'),
                 'antetitulo' => __('Masajes en la Axarquía'),
                 'titulo'   => __('Masaje Thai Fusión'),
@@ -46,9 +47,10 @@ class HomeController extends Controller
                 'boton'    => __('Ver clases de yoga'),
                 'enlace'   => route('servicios', ['tipo' => 'yoga']),
                 'foco'     => 'center 35%',
+                'foco_movil' => '84% 35%', // en móvil se ve la alumna de la derecha
             ],
             [
-                'imagen'   => 'img/home/formacion.webp',
+                'imagen'   => 'img/home/banner-home-terapeuta-thai-fusion.webp',
                 'alt'      => __('Alumna practicando una técnica de masaje Thai sobre una camilla durante una formación'),
                 'antetitulo' => __('Formaciones'),
                 'titulo'   => __('Aprende el método Thai Fusión'),

@@ -160,7 +160,7 @@
         text-decoration: none; font-size: .85rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
         transition: background .2s, color .2s, transform .2s;
     }
-    .acerca-acciones .principal { background: var(--salmon); color: var(--primary-dark); }
+    .acerca-acciones .principal { background: var(--salmon); color: var(--primary-dark); border: 1px solid transparent; } /* mismo alto que el secundario */
     .acerca-acciones .principal:hover { background: var(--primary-dark); color: #fff; transform: translateY(-2px); }
     .acerca-acciones .secundario { border: 1px solid var(--primary); color: var(--primary); }
     .acerca-acciones .secundario:hover { background: var(--primary); color: #fff; }

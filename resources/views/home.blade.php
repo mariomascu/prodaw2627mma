@@ -36,11 +36,13 @@
     .slide img {
         position: absolute; inset: 0; width: 100%; height: 100%;
         object-fit: cover; object-position: var(--foco, center);
-        transform: scale(1.02);
-        transition: transform 7.5s ease-out;
+        transform: scale(1.12); /* = final del zoom: al salir la diapositiva no da un salto */
     }
-    /* Zoom muy lento de la foto activa (efecto «Ken Burns») */
-    .slide.is-active img { transform: scale(1.1); }
+    /* Zoom muy lento de la foto activa (efecto «Ken Burns»).
+       Es una ANIMACIÓN y no una transición: así también se ejecuta en la primera diapositiva
+       al cargar la página (una transición solo arranca cuando la clase cambia). */
+    .slide.is-active img { animation: ken-burns 8s ease-out both; }
+    @keyframes ken-burns { from { transform: scale(1.02); } to { transform: scale(1.12); } }
     /* Velo de color para que el texto se lea siempre (contraste AA) */
     .slide::after {
         content: ''; position: absolute; inset: 0;
@@ -66,12 +68,12 @@
     }
     .slide-texto { font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.65; color: rgba(255,255,255,.9); font-weight: 300; }
     .slide-acciones { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; }
-    /* Entrada escalonada del texto de la diapositiva activa */
-    .slide .slide-contenido > * { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
-    .slide.is-active .slide-contenido > * { opacity: 1; transform: none; }
-    .slide.is-active .slide-contenido > :nth-child(2) { transition-delay: .12s; }
-    .slide.is-active .slide-contenido > :nth-child(3) { transition-delay: .24s; }
-    .slide.is-active .slide-contenido > :nth-child(4) { transition-delay: .36s; }
+    /* Entrada escalonada del texto de la diapositiva activa (animación: funciona también al cargar) */
+    .slide.is-active .slide-contenido > * { animation: texto-entra .8s cubic-bezier(.2,.7,.2,1) .25s both; }
+    .slide.is-active .slide-contenido > :nth-child(2) { animation-delay: .37s; }
+    .slide.is-active .slide-contenido > :nth-child(3) { animation-delay: .49s; }
+    .slide.is-active .slide-contenido > :nth-child(4) { animation-delay: .61s; }
+    @keyframes texto-entra { from { opacity: 0; transform: translateY(14px); } }
 
     .btn-hero {
         display: inline-flex; align-items: center; gap: .55rem;
@@ -79,7 +81,7 @@
         font-size: .88rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
         transition: background .2s, color .2s, transform .2s;
     }
-    .btn-hero-principal { background: var(--salmon); color: var(--primary-dark); }
+    .btn-hero-principal { background: var(--salmon); color: var(--primary-dark); border: 1px solid transparent; } /* mismo alto que el secundario */
     .btn-hero-principal:hover { background: #fff; color: var(--primary-dark); transform: translateY(-2px); }
     .btn-hero-secundario { color: #fff; border: 1px solid rgba(255,255,255,.6); }
     .btn-hero-secundario:hover { background: rgba(255,255,255,.14); color: #fff; }
@@ -88,7 +90,7 @@
     .slider-controles {
         position: absolute; z-index: 3; left: 0; right: 0; bottom: 4rem; /* por encima de la tarjeta de accesos rápidos */
         max-width: 1180px; margin: 0 auto; padding: 0 1.5rem;
-        display: none; align-items: center; justify-content: space-between; gap: 1rem;
+        display: none; align-items: center; gap: .4rem;
     }
     .hero-slider.is-listo .slider-controles { display: flex; }
     .slider-puntos { display: flex; gap: .55rem; list-style: none; }
@@ -104,16 +106,14 @@
     .hero-slider.is-animando .slider-punto[aria-current="true"]::after { animation: progreso var(--intervalo, 6s) linear forwards; }
     @keyframes progreso { from { width: 0; } to { width: 100%; } }
 
-    .slider-botones { display: flex; gap: .5rem; }
-    .slider-boton {
-        width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
-        display: grid; place-items: center; font-size: 1.15rem;
-        background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.45);
-        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-        transition: background .2s, color .2s;
+    /* Botón de pausa discreto, junto a las rayas (obligatorio por accesibilidad: WCAG 2.2.2) */
+    .slider-pausa {
+        width: 32px; height: 32px; margin-left: .35rem; border-radius: 50%; cursor: pointer;
+        display: grid; place-items: center; font-size: 1rem;
+        background: none; border: 0; color: rgba(255,255,255,.6);
+        transition: color .2s, background .2s;
     }
-    .slider-boton:hover { background: #fff; color: var(--primary-dark); }
-    .slider-contador { font-size: .8rem; letter-spacing: .12em; color: rgba(255,255,255,.85); margin-right: .5rem; align-self: center; font-variant-numeric: tabular-nums; }
+    .slider-pausa:hover { color: #fff; background: rgba(255,255,255,.12); }
 
     /* ═══════════════ 2. ACCESOS RÁPIDOS ═══════════════ */
     .accesos { position: relative; z-index: 5; margin-top: -2.5rem; }
@@ -200,13 +200,29 @@
     .fidelidad .seccion-cabecera { margin-bottom: 3.5rem; }
     .fidelidad-cliente { text-align: center; margin: -1.5rem 0 3rem; color: #3f5354; }
     .fidelidad-cliente p + * { margin-top: .8rem; }
-    .fidelidad-acciones { display: flex; justify-content: center; flex-wrap: wrap; gap: .8rem; margin-top: 3.5rem; }
+    /* Los dos botones exactamente del mismo tamaño: dos columnas iguales (una sola en móvil) */
+    .fidelidad-acciones { display: grid; grid-template-columns: repeat(2, minmax(0, 17rem)); justify-content: center; gap: .8rem; margin-top: 3.5rem; }
+    .fidelidad-acciones a { justify-content: center; }
+    @media (max-width: 560px) { .fidelidad-acciones { grid-template-columns: minmax(0, 20rem); } }
 
     /* ═══════════════ 6. CURSOS: AVISO DE ADMISIÓN ═══════════════ */
     .cursos { background: var(--primary-dark); color: #fff; position: relative; overflow: hidden; scroll-margin-top: 80px; }
+    /* Fondo verde oscuro y, desde la mitad hacia la derecha, el entramado de mandalas del pie
+       que va apareciendo poco a poco:
+       1) mismo truco que el pie: los filtros dejan solo las líneas del mandala (fondo negro,
+          líneas blancas) y mix-blend-mode: screen las suma al verde sin cambiar su color;
+       2) mask-image con un degradado: la máscara decide qué parte de la capa se ve
+          (transparente = no se ve, negro = se ve entera). Hasta el 45 % del ancho no se ve
+          nada y desde ahí va apareciendo hasta el borde derecho;
+       3) opacity: .1 → muy tenue incluso en el borde. */
     .cursos::before {
-        content: ''; position: absolute; inset: 0; opacity: .07;
-        background: url('{{ asset('img/fondo_mandala_blanco.webp') }}') repeat center;
+        content: ''; position: absolute; inset: 0; pointer-events: none;
+        background: url('{{ asset('img/background_green_mandala.webp') }}') center top / 330px auto repeat;
+        filter: grayscale(1) brightness(.66) contrast(25);
+        mix-blend-mode: screen;
+        opacity: .1;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 45%, #000 100%);
+                mask-image: linear-gradient(90deg, transparent 0%, transparent 45%, #000 100%);
     }
     .cursos-grid { position: relative; display: grid; grid-template-columns: 6fr 5fr; gap: 4rem; align-items: center; }
     .cursos .seccion-cabecera { text-align: left; margin: 0 0 1.25rem; }
@@ -214,13 +230,6 @@
     .cursos .seccion-titulo { color: #fff; }
     .cursos .seccion-titulo em { color: var(--secondary); }
     .cursos .seccion-intro { color: rgba(255,255,255,.85); }
-    .aviso-admision { display: flex; gap: 1rem; align-items: flex-start; margin: 1.75rem 0; }
-    .aviso-admision > i {
-        flex-shrink: 0; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center;
-        border: 1px solid rgba(249,163,146,.7); color: var(--salmon); font-size: 1.15rem;
-    }
-    .aviso-admision strong { display: block; margin-bottom: .25rem; color: #fff; }
-    .aviso-admision p { color: rgba(255,255,255,.88); font-size: .93rem; line-height: 1.65; }
     .pasos { list-style: none; counter-reset: paso; display: grid; gap: 1.1rem; margin: 2rem 0; }
     .pasos li { counter-increment: paso; display: grid; grid-template-columns: 2.6rem 1fr; gap: 1rem; align-items: start; }
     .pasos li::before {
@@ -230,7 +239,32 @@
     }
     .pasos strong { display: block; font-weight: 500; margin-bottom: .15rem; }
     .pasos span { color: rgba(255,255,255,.8); font-size: .92rem; line-height: 1.6; }
-    .cursos-foto img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 18px; display: block; box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+    /* Foto en forma de CANTO RODADO (como las piedras del logotipo): border-radius con 8 valores
+       da una silueta orgánica. Detrás, el mismo contorno en línea y una piedra salmón más pequeña.
+       La forma «respira» muy despacio (animación canto); se detiene con «reducir movimiento». */
+    .cursos-foto { position: relative; isolation: isolate; padding: 1.5rem; }
+    .cursos-foto img {
+        width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 30%; display: block;
+        border-radius: 58% 42% 46% 54% / 44% 50% 50% 56%;
+        box-shadow: 0 30px 60px rgba(0,0,0,.35);
+        animation: canto 14s ease-in-out infinite alternate;
+    }
+    .cursos-foto::before {   /* contorno en línea, desplazado */
+        content: ''; position: absolute; inset: 0 2.5rem 3rem 0; z-index: -1;
+        border: 1px solid rgba(142,212,204,.5);
+        border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
+        animation: canto 18s ease-in-out infinite alternate-reverse;
+    }
+    .cursos-foto::after {    /* piedra salmón pequeña */
+        content: ''; position: absolute; right: .25rem; bottom: 1.75rem; width: 22%; aspect-ratio: 1.25; z-index: 1;
+        background: var(--salmon); opacity: .9;
+        border-radius: 55% 45% 50% 50% / 60% 55% 45% 40%;
+        box-shadow: 0 12px 26px rgba(0,0,0,.3);
+    }
+    @keyframes canto {
+        50%  { border-radius: 48% 52% 55% 45% / 52% 46% 54% 48%; }
+        100% { border-radius: 54% 46% 42% 58% / 47% 56% 44% 53%; }
+    }
 
     /* ═══════════════ 7. OPINIONES ═══════════════ */
     .opiniones-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; }
@@ -253,7 +287,21 @@
     .cierre-tarjeta h2 { font-size: 1.8rem; font-weight: 300; margin: .4rem 0 .9rem; }
     .cierre-tarjeta h2 em { font-family: 'Montez', cursive; font-style: normal; font-size: 1.3em; }
     .cierre-tarjeta p { line-height: 1.75; margin-bottom: 1.5rem; }
-    .cierre-regalo { background: linear-gradient(135deg, #fde3dc 0%, #fbeee9 100%); color: var(--primary-dark); }
+    .cierre-regalo { background: linear-gradient(135deg, #fde3dc 0%, #fbeee9 100%); color: var(--primary-dark);
+        position: relative; isolation: isolate; overflow: hidden; }
+    /* Entramado de mandalas sobre el rosa, sin cambiar el color (como el pie, pero en fondo claro):
+       1) filtros que dejan solo las líneas del dibujo de img/fondo_mandala_blanco_contraste.webp:
+          grayscale(1) → gris; brightness(.59) → el fondo queda justo por encima del gris medio y las
+          líneas (más oscuras) por debajo; contrast(25) → fondo a blanco y líneas a negro;
+       2) mix-blend-mode: multiply → el blanco no altera el rosa y las líneas lo oscurecen un poco;
+       3) opacity: .18 → intensidad del dibujo. */
+    .cierre-regalo::before {
+        content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+        background: url('{{ asset('img/fondo_mandala_blanco_contraste.webp') }}') center top / 330px auto repeat;
+        filter: grayscale(1) brightness(.60) contrast(25);
+        mix-blend-mode: multiply;
+        opacity: .08;
+    }
     .cierre-regalo h2 em { color: #b0523e; }
     .cierre-regalo .seccion-antetitulo { color: var(--primary-dark); }
     .cierre-dudas { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #fff; }
@@ -275,16 +323,16 @@
         .masajes-grid, .opiniones-grid { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
         .bienvenida, .cursos-grid, .cierre-grid { grid-template-columns: 1fr; gap: 2.5rem; }
         .bienvenida-foto { max-width: 420px; margin: 0 auto; }
-        .cursos-foto { max-width: 380px; margin: 0 auto; order: -1; }
+        .cursos-foto { max-width: 360px; margin: 0 auto; order: -1; }
         .accesos-grid { grid-template-columns: 1fr; }
         .acceso + .acceso { border-left: 0; border-top: 1px solid var(--selected-bg); }
     }
     @media (max-width: 768px) {
         .hero-slider { height: clamp(560px, 88vh, 720px); }
         .slide::after { background: linear-gradient(0deg, rgba(18,52,55,.95) 0%, rgba(18,52,55,.75) 50%, rgba(18,52,55,.2) 100%); }
+        .slide img { object-position: var(--foco-movil, var(--foco, center)); } /* encuadre propio para el móvil */
         .slide-contenido { justify-content: flex-end; padding: 0 1rem 7.5rem; }
         .slider-controles { padding: 0 1rem; bottom: 3.5rem; }
-        .slider-boton { width: 44px; height: 44px; }
         .slider-contador { display: none; }
         .seccion { padding: 3.75rem 0; }
         .cita-cuerpo { padding: 4rem 1rem; }
@@ -295,7 +343,9 @@
     /* Quien pide «reducir movimiento» en su sistema: sin zoom, sin desplazamientos */
     @media (prefers-reduced-motion: reduce) {
         .slide, .slide img, .slide .slide-contenido > *, .masaje, .masaje-foto img, .js .aparece { transition: none !important; }
-        .slide.is-active img { transform: none; }
+        .slide img, .slide.is-active img { transform: none; animation: none; }
+        .slide.is-active .slide-contenido > * { animation: none; }
+        .cursos-foto img, .cursos-foto::before { animation: none; }
         .js .aparece { opacity: 1; transform: none; }
         .hero-slider.is-animando .slider-punto[aria-current="true"]::after { animation: none; }
     }
@@ -319,7 +369,7 @@
              role="group" aria-roledescription="{{ __('diapositiva') }}"
              aria-label="{{ __(':actual de :total', ['actual' => $i + 1, 'total' => count($diapositivas)]) }}"
              @if($i > 0) aria-hidden="true" inert @endif
-             style="--foco: {{ $d['foco'] }}">
+             style="--foco: {{ $d['foco'] }}; --foco-movil: {{ $d['foco_movil'] ?? $d['foco'] }}">
             <img src="{{ asset($d['imagen']) }}" alt="{{ $d['alt'] }}"
                  @if($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async">
             <div class="slide-contenido">
@@ -349,13 +399,10 @@
             </li>
             @endforeach
         </ul>
-        <div class="slider-botones">
-            <button type="button" class="slider-boton" data-pausa aria-pressed="false"
-                    data-texto-pausar="{{ __('Pausar el carrusel') }}" data-texto-reanudar="{{ __('Reanudar el carrusel') }}"
-                    aria-label="{{ __('Pausar el carrusel') }}"><i class="bi bi-pause-fill" aria-hidden="true"></i></button>
-            <button type="button" class="slider-boton" data-anterior aria-label="{{ __('Diapositiva anterior') }}"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
-            <button type="button" class="slider-boton" data-siguiente aria-label="{{ __('Diapositiva siguiente') }}"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-        </div>
+        {{-- Sin flechas: se cambia con las rayas, deslizando en el móvil o con ← → del teclado --}}
+        <button type="button" class="slider-pausa" data-pausa aria-pressed="false"
+                data-texto-pausar="{{ __('Pausar el carrusel') }}" data-texto-reanudar="{{ __('Reanudar el carrusel') }}"
+                aria-label="{{ __('Pausar el carrusel') }}"><i class="bi bi-pause-fill" aria-hidden="true"></i></button>
     </div>
 </section>
 
@@ -506,7 +553,7 @@
                 <p class="seccion-intro">{{ __('Cursos y talleres para quienes desean aprender y crecer en el sector. Se imparten en grupo, por eso funcionan de una forma distinta a los masajes y las clases de yoga.') }}</p>
             </header>
 
-            @include('reservar._aviso-cursos', ['oscuro' => true])
+            @include('reservar._aviso-cursos')
 
             <ol class="pasos">
                 <li><div><strong>{{ __('Envías tu solicitud') }}</strong><span>{{ __('Eliges el curso y nos dejas tus datos. Todavía no pagas nada.') }}</span></div></li>
@@ -519,7 +566,8 @@
             </a>
         </div>
         <div class="cursos-foto aparece">
-            <img src="{{ asset('img/home/formacion.webp') }}" alt="{{ __('Alumna practicando una técnica de masaje Thai sobre una camilla durante una formación') }}" loading="lazy" decoding="async">
+            {{-- Foto de la sección de Formaciones (en forma de canto rodado: ver .cursos-foto) --}}
+            <img src="{{ asset('img/masaje_linfatico.webp') }}" alt="{{ __('Masajista haciendo un masaje linfático en piernas a paciente') }}" loading="lazy" decoding="async">
         </div>
     </div>
 </section>
@@ -558,7 +606,6 @@
 @php
     $telefono = \App\Models\Ajuste::valor('centro_telefono');
     $whatsapp = preg_replace('/\D/', '', $telefono);
-    $email = \App\Models\Ajuste::valor('centro_email');
 @endphp
 <section class="seccion" aria-label="{{ __('Regalos y contacto') }}">
     <div class="container cierre-grid">
@@ -571,12 +618,13 @@
         <div class="cierre-tarjeta cierre-dudas aparece">
             <span class="seccion-antetitulo">{{ __('Contacto') }}</span>
             <h2>{!! __('¿Alguna <em>duda</em>?') !!}</h2>
-            <p>{{ __('Escríbenos por WhatsApp o por correo y te respondemos lo antes posible.') }}</p>
+            <p>{{ __('Escríbenos por WhatsApp o desde el formulario de contacto y te respondemos lo antes posible.') }}</p>
             <div class="cierre-acciones">
                 <a href="https://wa.me/{{ $whatsapp }}" class="btn-claro" target="_blank" rel="noopener">
                     <i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp<span class="sr-only"> ({{ __('se abre en una pestaña nueva') }})</span>
                 </a>
-                <a href="mailto:{{ $email }}" class="btn-borde-claro"><i class="bi bi-envelope" aria-hidden="true"></i> {{ $email }}</a>
+                {{-- El email no se publica: para escribir está el formulario de la página de contacto --}}
+                <a href="{{ route('contacto') }}" class="btn-borde-claro"><i class="bi bi-chat-text" aria-hidden="true"></i> {{ __('Envíanos un mensaje') }}</a>
             </div>
         </div>
     </div>

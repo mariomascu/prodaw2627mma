@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    {{-- Favicon: el logotipo (piedras) sobre un disco blanco. Ficheros en public/ generados desde img/logo_yoguifit.webp --}}
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+    <link rel="icon" href="{{ asset('favicon-32.png') }}" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <title>@yield('title', 'YoguiFit') — {{ __('Especialistas en terapia deportiva') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -278,19 +282,24 @@
 
         /* ──────── PAGE BANNER ──────── */
         /* Título a la izquierda, alineado con el logotipo del menú (mismo margen lateral que .navbar) */
+        /* Fondo del banner sin foto: el degradado verde MULTIPLICADO sobre el mosaico de mandalas
+           (img/background_green_mandala.webp). background-blend-mode: multiply mezcla las dos capas
+           como en Photoshop: el mandala se ve teñido por los colores del degradado. */
         .page-banner {
-            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--secondary) 100%);
+            background-image:
+                linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--secondary) 100%),
+                url('{{ asset('img/background_green_mandala.webp') }}');
+            background-size: cover, 330px auto;
+            background-repeat: no-repeat, repeat;
+            background-position: center, center top;
+            background-blend-mode: multiply;
             color: #fff;
             padding: 3.5rem max(1.5rem, calc((100% - var(--ancho-max)) / 2)) 3.25rem;
             text-align: left;
             position: relative;
             overflow: hidden;
         }
-        .page-banner::before {
-            content: '';
-            position: absolute; inset: 0;
-            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-        }
+        /* (Antes: trama de cruces en .page-banner::before; ahora el dibujo lo da el mandala) */
         /* Título en mayúsculas (Raleway) y, debajo, el adorno img/component_light.png que lo separa del subtítulo */
         .page-banner h1 {
             font-family: 'Raleway', sans-serif;
@@ -313,12 +322,12 @@
             background:
                 linear-gradient(135deg, rgba(18,52,55,.82) 0%, rgba(18,52,55,.6) 50%, rgba(47,122,129,.4) 100%),
                 var(--foto) center / cover no-repeat;
+            background-blend-mode: normal; /* las fotos no se multiplican (solo el mandala del banner normal) */
             /* Más alto que el banner normal para que se vea la foto; el título queda centrado en vertical */
             min-height: clamp(360px, 52vh, 520px);
             display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
             padding-bottom: 3.5rem;
         }
-        .page-banner.con-foto::before { display: none; } /* sin la trama de cruces del banner normal */
 
         /* ──────── MARCA DE AGUA DEL LOGOTIPO ────────
            public/img/fondo_dialog.webp: las piedras del logo cortadas por la mitad, pegadas al borde izquierdo
@@ -344,7 +353,7 @@
             background: var(--primary); color: #fff;
             padding: .65rem 1.6rem; border-radius: 25px;
             text-decoration: none; font-size: .9rem;
-            font-family: 'Raleway', sans-serif; border: none; cursor: pointer;
+            font-family: 'Raleway', sans-serif; border: 2px solid transparent; cursor: pointer; /* mismo grosor que el borde de .btn-outline-yf: misma altura */
             transition: background .18s, transform .1s;
         }
         .btn-primary-yf:hover { background: var(--primary-dark); color: #fff; transform: translateY(-1px); }
@@ -364,7 +373,7 @@
             background: var(--salmon); color: var(--primary-dark); font-weight: 500;
             padding: .65rem 1.6rem; border-radius: 25px;
             text-decoration: none; font-size: .9rem;
-            font-family: 'Raleway', sans-serif; border: none; cursor: pointer;
+            font-family: 'Raleway', sans-serif; border: 2px solid transparent; cursor: pointer;
             transition: background .18s;
         }
         .btn-salmon:hover { background: #e8836f; color: var(--primary-dark); }
@@ -378,7 +387,20 @@
         /* ──────── FOOTER ────────
            Arriba: logotipo, dirección y teléfono a la izquierda; enlaces a la derecha.
            Abajo (subfooter): copyright a la izquierda e idiomas a la derecha. Mismo ancho máximo que el menú. */
-        .pie { background: var(--primary-dark); color: rgba(255,255,255,.72); font-size: .9rem; }
+        .pie { background: var(--primary-dark); color: rgba(255,255,255,.72); font-size: .9rem; position: relative; isolation: isolate; }
+        /* Entramado de mandalas sobre el verde sólido, sin cambiar el color:
+           1) los filtros dejan solo las líneas del dibujo (fondo negro puro, líneas blancas):
+              grayscale(1) → gris; brightness(.66) → el fondo queda justo por debajo del gris medio;
+              contrast(25) → fondo a negro y líneas a blanco;
+           2) mix-blend-mode: screen → el negro no altera el verde y las líneas lo aclaran un poco;
+           3) opacity: .08 → intensidad del dibujo (subir para que se note más). */
+        .pie::before {
+            content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+            background: url('{{ asset('img/background_green_mandala.webp') }}') center top / 330px auto repeat;
+            filter: grayscale(1) brightness(.66) contrast(25);
+            mix-blend-mode: screen;
+            opacity: .08;
+        }
         .pie a { color: rgba(255,255,255,.85); text-decoration: none; transition: color .18s; }
         .pie a:hover { color: var(--secondary); }
         .pie-interior { max-width: calc(var(--ancho-max) + 3rem); margin: 0 auto; padding-inline: 1.5rem; } /* contenido de 1300 px, alineado con el menú */
@@ -386,8 +408,9 @@
         .pie-principal { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; padding-block: 4rem 3.5rem; }
         .pie-logo { display: inline-flex; align-items: center; gap: .6rem; font-family: 'Montez', cursive; font-size: 3.2rem; line-height: 1; color: #fff !important; }
         .pie-logo .logo-icono { font-size: 3rem; }
-        .pie-lema { margin: 1rem 0 1.75rem; max-width: 22rem; line-height: 1.6; }
-        .pie-contacto { list-style: none; display: grid; gap: .75rem; }
+        .pie-lema { margin: 1rem 0 1.75rem; line-height: 1.6; }
+        /* La dirección es larga: se limita el ancho para que se parta en dos líneas */
+        .pie-contacto { list-style: none; display: grid; gap: .75rem; max-width: 21rem; }
         .pie-contacto li { display: flex; gap: .7rem; align-items: flex-start; line-height: 1.5; }
         .pie-contacto i { color: var(--secondary); font-size: 1.05rem; margin-top: .1rem; }
 
@@ -400,6 +423,11 @@
 
         .pie-sub { border-top: 1px solid rgba(255,255,255,.1); }
         .pie-sub .pie-interior { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 1.25rem; font-size: .8rem; }
+        .pie-pago { display: inline-flex; align-items: center; gap: .4rem; font-size: .78rem; letter-spacing: .04em;
+            color: rgba(255,255,255,.6) !important; padding: .3rem .8rem; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; }
+        .pie-pago:hover { color: #fff !important; border-color: rgba(255,255,255,.35); }
+        .pie-pago-stripe { font-size: .95rem; }
+        .pie-pago-marca { font-weight: 600; letter-spacing: .02em; }
         .footer-idiomas { display: flex; align-items: center; gap: .3rem .6rem; flex-wrap: wrap; }
         .footer-idiomas a { display: inline-flex; align-items: center; padding: .2rem; border-radius: 5px; border: 2px solid transparent; opacity: .75; }
         .footer-idiomas a:hover { opacity: 1; }
@@ -584,17 +612,16 @@
 <footer class="pie">
     @php
         $telefono = \App\Models\Ajuste::valor('centro_telefono');
-        $email = \App\Models\Ajuste::valor('centro_email');
     @endphp
     <div class="pie-interior pie-principal">
-        {{-- Izquierda: logotipo, lema, dirección y contacto (Panel › Configuración › Datos del centro) --}}
+        {{-- Izquierda: logotipo, lema, dirección y teléfono (Panel › Configuración › Datos del centro).
+             El email no se publica: para escribir está el formulario de Contacto (enlace a la derecha). --}}
         <div class="pie-marca">
             <a href="{{ route('home') }}" class="pie-logo"><span class="logo-icono" aria-hidden="true"></span>YoguiFit</a>
             <p class="pie-lema">{{ __('Especialistas en terapia deportiva y masaje Thai Fusión') }}</p>
             <ul class="pie-contacto">
                 <li><i class="bi bi-geo-alt" aria-hidden="true"></i> <span>{{ \App\Models\Ajuste::valor('centro_direccion') }}</span></li>
                 <li><i class="bi bi-telephone" aria-hidden="true"></i> <a href="tel:{{ preg_replace('/[^0-9+]/', '', $telefono) }}">{{ $telefono }}</a></li>
-                <li><i class="bi bi-envelope" aria-hidden="true"></i> <a href="mailto:{{ $email }}">{{ $email }}</a></li>
             </ul>
         </div>
 
@@ -631,6 +658,12 @@
     <div class="pie-sub">
         <div class="pie-interior">
             <p>© {{ date('Y') }} YoguiFit · {{ __('Versión') }} {{ $versionApp ?? '—' }}</p>
+            {{-- Sello discreto de pago seguro: enlaza al punto «Pagos» de los términos y condiciones --}}
+            <a href="{{ route('terminos-condiciones') }}" class="pie-pago">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                <span>{{ __('Pago seguro con') }}</span>
+                <i class="bi bi-stripe pie-pago-stripe" aria-hidden="true"></i><span class="pie-pago-marca">Stripe</span>
+            </a>
             @if(count(\App\Models\Ajuste::idiomasActivos()) > 1)
             <div class="footer-idiomas" role="group" aria-label="{{ __('Idioma') }}">
                 @foreach(\App\Models\Ajuste::idiomasActivos() as $codigo => $nombre)

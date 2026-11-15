@@ -77,7 +77,6 @@
 @php
     // Datos del centro (se cambian en Panel › Configuración › Datos del centro)
     $telefono  = \App\Models\Ajuste::valor('centro_telefono');
-    $email     = \App\Models\Ajuste::valor('centro_email');
     $instagram = \App\Models\Ajuste::valor('centro_instagram');
     $direccion = \App\Models\Ajuste::valor('centro_direccion');
 @endphp
@@ -98,10 +97,6 @@
             <li>
                 <i class="bi bi-whatsapp" aria-hidden="true"></i>
                 <div><small>{{ __('Teléfono / WhatsApp') }}</small><a href="tel:{{ preg_replace('/[^0-9+]/', '', $telefono) }}">{{ $telefono }}</a></div>
-            </li>
-            <li>
-                <i class="bi bi-envelope" aria-hidden="true"></i>
-                <div><small>{{ __('Correo electrónico') }}</small><a href="mailto:{{ $email }}">{{ $email }}</a></div>
             </li>
             @if($instagram)
             <li>

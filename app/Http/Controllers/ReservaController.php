@@ -79,10 +79,14 @@ class ReservaController extends Controller
             ]));
         }
 
-        // Cursos: solicitud que confirma el administrador
+        // Cursos: solicitud que confirma el administrador.
+        // La casilla «he entendido» es obligatoria: el curso depende del grupo mínimo y de la admisión.
         $datos = $request->validate([
-            'telefono' => 'required|string|max:20',
-            'notas'    => 'nullable|string|max:500',
+            'telefono'          => 'required|string|max:20',
+            'notas'             => 'nullable|string|max:500',
+            'entiendo_admision' => 'accepted',
+        ], [
+            'entiendo_admision.accepted' => __('Para solicitar el curso confirma que has leído cómo funciona la admisión.'),
         ]);
 
         $descuento = $user->nivel()['descuento'] ?? 0;

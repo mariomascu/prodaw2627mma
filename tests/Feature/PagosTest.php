@@ -273,7 +273,7 @@ class PagosTest extends TestCase
         $ana = $this->cliente();
 
         // Solicitud sin pago
-        $this->actingAs($ana)->post(route('reservar.store', $curso), ['telefono' => '6'])->assertRedirect(route('citas'));
+        $this->actingAs($ana)->post(route('reservar.store', $curso), ['telefono' => '6', 'entiendo_admision' => '1'])->assertRedirect(route('citas'));
         $cita = Cita::first();
         $this->assertSame('pendiente', $cita->estado);
         $this->assertSame(0, Pago::count());

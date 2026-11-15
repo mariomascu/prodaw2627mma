@@ -81,8 +81,14 @@ class ReservaTest extends TestCase
 
         $this->actingAs($cliente)->get(route('reservar', $servicio))->assertOk()->assertSee('Enviar solicitud');
 
+        // Sin marcar «he entendido» (admisión y grupo mínimo) no se envía
         $this->actingAs($cliente)
             ->post(route('reservar.store', $servicio), ['telefono' => '611111111', 'notas' => 'Por la tarde'])
+            ->assertSessionHasErrors('entiendo_admision');
+        $this->assertDatabaseCount('citas', 0);
+
+        $this->actingAs($cliente)
+            ->post(route('reservar.store', $servicio), ['telefono' => '611111111', 'notas' => 'Por la tarde', 'entiendo_admision' => '1'])
             ->assertRedirect(route('citas'));
 
         $this->assertDatabaseHas('citas', [

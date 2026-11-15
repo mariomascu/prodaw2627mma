@@ -47,6 +47,17 @@
                 @error('notas') <div class="error">{{ $message }}</div> @enderror
             </div>
 
+            {{-- Obligatoria: confirma que ha leído el aviso de admisión y grupo mínimo (ReservaController::store) --}}
+            <div class="form-group">
+                <label style="display:flex;gap:.6rem;align-items:flex-start;font-weight:500;line-height:1.5;cursor:pointer">
+                    <input type="checkbox" name="entiendo_admision" value="1" required @checked(old('entiendo_admision'))
+                           style="width:1.15rem;height:1.15rem;margin-top:.2rem;accent-color:var(--primary);flex-shrink:0"
+                           @error('entiendo_admision') aria-invalid="true" aria-describedby="error-entiendo" @enderror>
+                    <span>{{ __('He leído y entiendo que mi plaza depende de que se alcance el grupo mínimo y de que la administradora la admita.') }}</span>
+                </label>
+                @error('entiendo_admision') <div class="error" id="error-entiendo">{{ $message }}</div> @enderror
+            </div>
+
             <div class="reserva-botones">
                 <button type="submit" class="btn-salmon"><i class="bi bi-send"></i> {{ __('Enviar solicitud') }}</button>
             </div>

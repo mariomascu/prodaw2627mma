@@ -8,7 +8,7 @@
  *  - Todas las diapositivas están en el HTML (las pinta Blade) apiladas una encima de otra.
  *  - Solo la que tiene la clase .is-active es visible; el CSS hace el fundido (opacity)
  *    y el zoom lento de la foto (efecto «Ken Burns").
- *  - Este script solo cambia esa clase cada 6 segundos y al pulsar flechas, puntos,
+ *  - Este script solo cambia esa clase cada 6 segundos y al pulsar los puntos (o flechas, si las hay),
  *    teclas ← → o deslizar con el dedo.
  *
  * Accesibilidad (patrón «Carousel» de WAI-ARIA):
@@ -79,8 +79,9 @@ function iniciarSlider(raiz) {
     }
 
     // ── Controles ──
-    raiz.querySelector('[data-anterior]').addEventListener('click', () => { mostrar(actual - 1, true); programar(); });
-    raiz.querySelector('[data-siguiente]').addEventListener('click', () => { mostrar(actual + 1, true); programar(); });
+    // Flechas anterior/siguiente (opcionales: si no están en el HTML, no se hace nada)
+    raiz.querySelector('[data-anterior]')?.addEventListener('click', () => { mostrar(actual - 1, true); programar(); });
+    raiz.querySelector('[data-siguiente]')?.addEventListener('click', () => { mostrar(actual + 1, true); programar(); });
     puntos.forEach(p => p.addEventListener('click', () => { mostrar(Number(p.dataset.ir), true); programar(); }));
 
     botonPausa.addEventListener('click', () => {
