@@ -21,15 +21,17 @@
 @once
 @push('styles')
 <style>
+    /* Etiqueta plana: fondo muy suave, borde fino y texto en el tono del metal (contraste AA) */
     .insignia {
-        display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap;
-        padding: .2rem .65rem .2rem .45rem; border-radius: 20px; font-size: .78rem; font-weight: 600; color: #fff;
+        display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap;
+        padding: .2rem .7rem .2rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 500;
+        border: 1px solid; letter-spacing: .02em;
     }
     .insignia img { width: 1.2em; height: 1.2em; object-fit: contain; }
-    .insignia-bronze { background: linear-gradient(135deg, #b87333, #d9a066); }
-    .insignia-silver { background: linear-gradient(135deg, #8e9aa3, #c9d1d6); color: #233; }
-    .insignia-gold   { background: linear-gradient(135deg, #c79a1c, #f2d36b); color: #3a2a00; }
-    .insignia.grande { font-size: 1rem; padding: .4rem 1rem .4rem .7rem; }
+    .insignia-bronze { background: #fbf3ec; border-color: #e3c3a6; color: #8a5530; }
+    .insignia-silver { background: #f1f4f5; border-color: #ccd3d7; color: #56626a; }
+    .insignia-gold   { background: #faf4e1; border-color: #e6cf85; color: #7a5c00; }
+    .insignia.grande { font-size: .95rem; padding: .35rem 1rem .35rem .75rem; }
 </style>
 @endpush
 @endonce

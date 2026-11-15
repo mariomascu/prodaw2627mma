@@ -12,8 +12,8 @@
 @endpush
 
 @section('content')
-<div class="page-banner" style="padding-top:2rem;padding-bottom:1.75rem">
-    <h1><i class="bi bi-qr-code-scan"></i> {{ __('Lector de QR') }}</h1>
+<div class="page-banner">
+    <h1>{{ __('Lector de QR') }}</h1>
     <p>{{ __('Apunta con la cámara al código QR de la cita del cliente') }}</p>
 </div>
 

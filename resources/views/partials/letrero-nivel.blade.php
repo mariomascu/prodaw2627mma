@@ -14,11 +14,11 @@
 <style>
     .letrero-nivel {
         display: inline-flex; align-items: center; gap: .45rem;
-        background: var(--salmon); color: #fff; text-decoration: none;
-        padding: .55rem 1.1rem; border-radius: 25px; font-size: .9rem; font-weight: 500;
-        box-shadow: 0 4px 14px rgba(249,163,146,.35); transition: background .18s, transform .18s;
+        background: var(--salmon); color: var(--primary-dark); text-decoration: none; /* texto oscuro: contraste AA */
+        padding: .55rem 1.1rem; border-radius: 999px; font-size: .9rem; font-weight: 500;
+        transition: background .18s;
     }
-    a.letrero-nivel:hover { background: #e8836f; color: #fff; transform: translateY(-1px); }
+    a.letrero-nivel:hover { background: #e8836f; color: var(--primary-dark); }
 </style>
 @endpush
 @endonce

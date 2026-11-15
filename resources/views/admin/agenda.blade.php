@@ -18,7 +18,7 @@
     .hora-fila { display: flex; align-items: stretch; gap: .35rem; }
     .hora-fila form { margin: 0; }
     .hora {
-        width: 58px; flex-shrink: 0; padding: .3rem 0; border-radius: 6px; border: none; font-family: 'Geologica', sans-serif;
+        width: 58px; flex-shrink: 0; padding: .3rem 0; border-radius: 6px; border: none; font-family: 'Raleway', sans-serif;
         font-size: .82rem; font-weight: 500; text-align: center; cursor: pointer;
     }
     .hora-libre, .leyenda .hora-libre { background: #e3f4ef; color: #1f6f5c; }

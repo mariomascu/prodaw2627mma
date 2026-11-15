@@ -99,7 +99,7 @@ class QrYNivelesTest extends TestCase
 
     public function test_la_pagina_de_niveles_es_publica(): void
     {
-        $this->get(route('niveles'))->assertOk()->assertSee('Bronze')->assertSee('Silver')->assertSee('Gold')->assertSee('−20 %');
+        $this->get(route('niveles'))->assertOk()->assertSee('Bronze')->assertSee('Silver')->assertSee('Gold')->assertSeeText('−20 %');
     }
 
     public function test_el_letrero_invita_al_siguiente_nivel(): void

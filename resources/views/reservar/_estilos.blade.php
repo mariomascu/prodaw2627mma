@@ -26,7 +26,7 @@
     .form-group label { display: block; font-size: .88rem; font-weight: 500; color: var(--primary-dark); margin-bottom: .4rem; }
     .form-group input, .form-group textarea {
         width: 100%; padding: .7rem 1rem; border: 2px solid var(--selected-bg); border-radius: 10px;
-        font-family: 'Geologica', sans-serif; font-size: .95rem; color: #333; outline: none;
+        font-family: 'Raleway', sans-serif; font-size: .95rem; color: #333; outline: none;
     }
     .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
     .form-group .error { font-size: .8rem; color: #d44; margin-top: .25rem; }

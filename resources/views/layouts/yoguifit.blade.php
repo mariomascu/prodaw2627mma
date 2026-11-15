@@ -7,12 +7,14 @@
     <title>@yield('title', 'YoguiFit') — {{ __('Especialistas en terapia deportiva') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Montez&family=Geologica:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montez&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
         :root {
-            --primary:         #348289;
+            /* #2F7A81 (antes #348289): un punto más oscuro para que el texto blanco
+               sobre el verde y el verde sobre blanco cumplan el contraste AA (4,5:1) */
+            --primary:         #2F7A81;
             --primary2:        #58999D;
             --primary-dark:    #123437;
             --primary-alt:     #719EA2;
@@ -20,10 +22,13 @@
             --secondary:       #8ED4CC;
             --salmon:          #F9A392;
             --selected-bg:     #D7E5E3;
+            --alto-nav:        66px;   /* alto real de la barra de menú: lo ajusta el script del final */
+            --ancho-max:       1300px; /* ancho máximo del contenido de la barra de menú y del pie */
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Geologica', sans-serif;
+            font-family: 'Raleway', sans-serif;
+            font-variant-numeric: lining-nums; /* Raleway trae números «de estilo antiguo»: así salen todos a la misma altura */
             background: #f5f8f8;
             color: #1a1a1a;
             min-height: 100vh;
@@ -31,10 +36,33 @@
             flex-direction: column;
         }
 
+        /* ──────── ACCESIBILIDAD ──────── */
+        /* Texto solo para lectores de pantalla (oculto a la vista, no al lector) */
+        .sr-only {
+            position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+        }
+        /* Enlace «Saltar al contenido»: aparece al pulsar Tab por primera vez */
+        .saltar {
+            position: absolute; left: 1rem; top: -100px; z-index: 3000;
+            background: #fff; color: var(--primary-dark); padding: .7rem 1.1rem; border-radius: 8px;
+            font-weight: 600; text-decoration: none; box-shadow: 0 4px 18px rgba(0,0,0,.25);
+        }
+        .saltar:focus { top: 1rem; }
+        /* Foco visible para quien navega con teclado (no aparece al hacer clic con el ratón) */
+        :focus-visible { outline: 3px solid var(--salmon); outline-offset: 3px; border-radius: 4px; }
+        main:focus { outline: none; }
+        /* Respeta la opción «reducir movimiento» del sistema operativo */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+        }
+
         /* ──────── NAVBAR ──────── */
         .navbar {
             background: var(--primary-dark);
-            padding: .75rem 1.5rem;
+            /* El fondo ocupa toda la pantalla, pero el contenido no pasa de --ancho-max:
+               el relleno lateral crece lo que haga falta para centrarlo */
+            padding: .75rem max(1.5rem, calc((100% - var(--ancho-max)) / 2));
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -42,10 +70,49 @@
             top: 0;
             z-index: 1000;
             box-shadow: 0 2px 10px rgba(0,0,0,.35);
+            transition: background .35s ease, box-shadow .35s ease;
+        }
+        /* Al hacer scroll (clase .nav-scroll, la pone el script del final): verde translúcido con efecto cristal */
+        .navbar.nav-scroll {
+            background: rgba(18, 52, 55, .72);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+                    backdrop-filter: blur(16px) saturate(160%);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+        }
+
+        /*
+         * Barra TRANSPARENTE al inicio de la página.
+         * Solo en las páginas que empiezan con una cabecera oscura (slider de la portada o .page-banner)
+         * y sin avisos de sesión encima: con un fondo claro, el menú blanco no se leería.
+         * El selector :has() («el body que contiene…») lo decide sin tocar cada página.
+         * En navegadores sin :has() la barra simplemente se queda verde.
+         */
+        body:has(> main > :is(.hero-slider, .page-banner):first-child):not(:has(> .avisos-sesion)) .navbar {
+            margin-bottom: calc(-1 * var(--alto-nav)); /* la cabecera de la página sube por debajo del menú */
+        }
+        /* Paso de transparente a cristal PROGRESIVO, según lo que se ha bajado:
+           --progreso-nav va de 0 (arriba del todo) a 1 (tras bajar 350 px); lo calcula el script del final.
+           Con ese número se mezclan el velo oscuro de arriba, el verde translúcido, el desenfoque y la sombra. */
+        body:has(> main > :is(.hero-slider, .page-banner):first-child):not(:has(> .avisos-sesion)) .navbar {
+            --p: var(--progreso-nav, 0);
+            background-color: rgba(18, 52, 55, calc(.72 * var(--p)));
+            background-image: linear-gradient(180deg, rgba(10, 30, 32, calc(.5 * (1 - var(--p)))) 0%, rgba(10, 30, 32, 0) 100%);
+            -webkit-backdrop-filter: blur(calc(16px * var(--p))) saturate(calc(100% + 60% * var(--p)));
+                    backdrop-filter: blur(calc(16px * var(--p))) saturate(calc(100% + 60% * var(--p)));
+            box-shadow: 0 10px 30px rgba(0, 0, 0, calc(.18 * var(--p)));
+            transition: none; /* lo marca el propio scroll, sin retraso */
+        }
+        body:has(> main > :is(.hero-slider, .page-banner):first-child):not(:has(> .avisos-sesion)) .divider-cabecera {
+            display: none;
+        }
+        /* El banner deja hueco arriba para que el título no quede tapado por el menú */
+        body:has(> main > .page-banner:first-child):not(:has(> .avisos-sesion)) main > .page-banner:first-child {
+            padding-top: calc(3.5rem + var(--alto-nav));
         }
         .navbar-brand {
             font-family: 'Montez', cursive;
-            font-size: 2.1rem;
+            font-size: 2.6rem;
+            line-height: 1;
             color: #fff;
             text-decoration: none;
         }
@@ -58,17 +125,20 @@
                     mask: url('{{ asset('img/logo_yoguifit.webp') }}') center / contain no-repeat;
         }
         .navbar-brand { display: inline-flex; align-items: center; gap: .45rem; }
-        .navbar-brand .logo-icono { font-size: 2.1rem; }
+        .navbar-brand .logo-icono { font-size: 2.5rem; }
 
         .nav-links { display: flex; align-items: center; gap: .2rem; }
         .nav-links a {
             color: rgba(255,255,255,.82);
             text-decoration: none;
-            padding: .45rem .85rem;
-            border-radius: 6px;
-            font-size: .88rem;
+            padding: .5rem 1rem;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: .14em;
             transition: background .18s, color .18s;
-            display: flex; align-items: center; gap: .3rem;
+            display: flex; align-items: center;
         }
         .nav-links a:hover, .nav-links a.active {
             background: var(--primary);
@@ -84,13 +154,13 @@
             font-size: .84rem;
             border: 1px solid transparent;
             cursor: pointer;
-            font-family: 'Geologica', sans-serif;
+            font-family: 'Raleway', sans-serif;
             transition: all .18s;
             background: none;
         }
-        .nav-auth .btn-outline { border-color: var(--terciario); color: var(--terciario); }
-        .nav-auth .btn-outline:hover { background: var(--terciario); color: var(--primary-dark); }
-        .nav-auth .btn-filled { background: var(--salmon); color: #fff; }
+        .nav-auth .btn-outline { border-color: rgba(255,255,255,.85); color: #fff; }
+        .nav-auth .btn-outline:hover { background: #fff; color: var(--primary-dark); }
+        .nav-auth .btn-filled { background: var(--salmon); color: var(--primary-dark); font-weight: 500; }
         .nav-auth .btn-filled:hover { background: #e8836f; }
         .nav-auth .btn-user { display: flex; align-items: center; gap: .3rem; }
 
@@ -127,7 +197,7 @@
         .btn-menu {
             display: flex; align-items: center; gap: .45rem; cursor: pointer;
             background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.25);
-            padding: .4rem .85rem; border-radius: 20px; font-family: 'Geologica', sans-serif; font-size: .85rem;
+            padding: .4rem .85rem; border-radius: 20px; font-family: 'Raleway', sans-serif; font-size: .85rem;
         }
         .btn-menu:hover { background: rgba(255,255,255,.2); }
         .btn-menu i { font-size: 1.15rem; }
@@ -168,10 +238,10 @@
         .menu-acceso { display: flex; gap: .5rem; margin-top: .9rem; flex-wrap: wrap; }
         .menu-acceso a { flex: 1; text-align: center; padding: .5rem .75rem; border-radius: 20px; text-decoration: none; font-size: .85rem; white-space: nowrap; }
         .menu-acceso .entrar { border: 1px solid #fff; color: #fff; }
-        .menu-acceso .registrarse { background: var(--salmon); color: #fff; }
+        .menu-acceso .registrarse { background: var(--salmon); color: var(--primary-dark); font-weight: 500; }
 
         .menu-cuerpo { flex: 1; overflow-y: auto; padding: .75rem 0; }
-        .menu-seccion { padding: .75rem 1.25rem .25rem; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: #999; }
+        .menu-seccion { padding: .75rem 1.25rem .25rem; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: #6b7778; }
         .menu-cuerpo a {
             display: flex; align-items: center; gap: .7rem; padding: .6rem 1.25rem;
             color: var(--primary-dark); text-decoration: none; font-size: .92rem;
@@ -181,11 +251,11 @@
         .menu-cuerpo a.activo { font-weight: 600; background: #eef5f4; }
 
         .menu-pie { border-top: 1px solid var(--selected-bg); padding: 1rem 1.25rem; }
-        .menu-version { font-size: .78rem; color: #888; display: flex; align-items: center; gap: .35rem; }
+        .menu-version { font-size: .78rem; color: #666; display: flex; align-items: center; gap: .35rem; }
         .menu-salir {
             width: 100%; display: flex; align-items: center; justify-content: center; gap: .4rem;
             background: #fff; color: #c33; border: 2px solid #f3c4c4; border-radius: 25px; padding: .6rem;
-            font-family: 'Geologica', sans-serif; font-size: .9rem; cursor: pointer; margin-top: .75rem;
+            font-family: 'Raleway', sans-serif; font-size: .9rem; cursor: pointer; margin-top: .75rem;
         }
         .menu-salir:hover { background: #fde8e8; }
 
@@ -207,11 +277,12 @@
         main { flex: 1; }
 
         /* ──────── PAGE BANNER ──────── */
+        /* Título a la izquierda, alineado con el logotipo del menú (mismo margen lateral que .navbar) */
         .page-banner {
             background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--secondary) 100%);
             color: #fff;
-            padding: 3.5rem 1.5rem 3rem;
-            text-align: center;
+            padding: 3.5rem max(1.5rem, calc((100% - var(--ancho-max)) / 2)) 3.25rem;
+            text-align: left;
             position: relative;
             overflow: hidden;
         }
@@ -220,14 +291,48 @@
             position: absolute; inset: 0;
             background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
         }
+        /* Título en mayúsculas (Raleway) y, debajo, el adorno img/component_light.png que lo separa del subtítulo */
         .page-banner h1 {
-            font-family: 'Montez', cursive;
-            font-size: 3rem;
-            margin-bottom: .5rem;
-            letter-spacing: .04em;
+            font-family: 'Raleway', sans-serif;
+            font-weight: 300;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            line-height: 1.15;
+            text-transform: uppercase;
+            letter-spacing: .14em;
             position: relative;
         }
-        .page-banner p { font-size: 1.05rem; opacity: .88; position: relative; }
+        .page-banner h1::after {
+            content: ''; display: block;
+            width: 280px; max-width: 70vw; height: 21px; margin: 1.1rem 0 1rem;
+            background: url('{{ asset('img/component_light.png') }}') left center / contain no-repeat;
+        }
+        .page-banner p { font-size: 1.05rem; opacity: .9; position: relative; max-width: 40rem; }
+        /* Banner con foto de fondo: <div class="page-banner con-foto" style="--foto: url(...)">
+           El degradado verde va encima de la foto para que el texto blanco se lea (contraste AA) */
+        .page-banner.con-foto {
+            background:
+                linear-gradient(135deg, rgba(18,52,55,.82) 0%, rgba(18,52,55,.6) 50%, rgba(47,122,129,.4) 100%),
+                var(--foto) center / cover no-repeat;
+            /* Más alto que el banner normal para que se vea la foto; el título queda centrado en vertical */
+            min-height: clamp(360px, 52vh, 520px);
+            display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+            padding-bottom: 3.5rem;
+        }
+        .page-banner.con-foto::before { display: none; } /* sin la trama de cruces del banner normal */
+
+        /* ──────── MARCA DE AGUA DEL LOGOTIPO ────────
+           public/img/fondo_dialog.webp: las piedras del logo cortadas por la mitad, pegadas al borde izquierdo
+           y centradas en vertical en el bloque que lleva la clase (se desplaza con él, no va fija).
+           Se usa en Servicios (zona de las tarjetas) y en «Tipos de masajes» de la portada. */
+        .con-marca-agua {
+            background-image: url('{{ asset('img/fondo_dialog.webp') }}');
+            background-repeat: no-repeat;
+            background-position: left center;
+            background-size: auto min(90%, 820px);
+        }
+        @media (max-width: 900px) {
+            .con-marca-agua { background-size: auto min(70%, 460px); }
+        }
 
         /* ──────── CONTENEDOR ──────── */
         .container { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
@@ -239,107 +344,129 @@
             background: var(--primary); color: #fff;
             padding: .65rem 1.6rem; border-radius: 25px;
             text-decoration: none; font-size: .9rem;
-            font-family: 'Geologica', sans-serif; border: none; cursor: pointer;
+            font-family: 'Raleway', sans-serif; border: none; cursor: pointer;
             transition: background .18s, transform .1s;
         }
-        .btn-primary-yf:hover { background: var(--primary2); color: #fff; transform: translateY(-1px); }
+        .btn-primary-yf:hover { background: var(--primary-dark); color: #fff; transform: translateY(-1px); }
 
         .btn-outline-yf {
             display: inline-flex; align-items: center; gap: .4rem;
             background: transparent; color: var(--primary);
             padding: .65rem 1.6rem; border-radius: 25px;
             text-decoration: none; font-size: .9rem;
-            font-family: 'Geologica', sans-serif; border: 2px solid var(--primary); cursor: pointer;
+            font-family: 'Raleway', sans-serif; border: 2px solid var(--primary); cursor: pointer;
             transition: all .18s;
         }
         .btn-outline-yf:hover { background: var(--primary); color: #fff; }
 
         .btn-salmon {
             display: inline-flex; align-items: center; gap: .4rem;
-            background: var(--salmon); color: #fff;
+            background: var(--salmon); color: var(--primary-dark); font-weight: 500;
             padding: .65rem 1.6rem; border-radius: 25px;
             text-decoration: none; font-size: .9rem;
-            font-family: 'Geologica', sans-serif; border: none; cursor: pointer;
+            font-family: 'Raleway', sans-serif; border: none; cursor: pointer;
             transition: background .18s;
         }
-        .btn-salmon:hover { background: #e8836f; color: #fff; }
+        .btn-salmon:hover { background: #e8836f; color: var(--primary-dark); }
 
-        /* ──────── CARDS ──────── */
-        .card-yf {
-            background: #fff; border-radius: 14px; overflow: hidden;
-            box-shadow: 0 2px 14px rgba(52,130,137,.11);
-            transition: transform .2s, box-shadow .2s;
-        }
-        .card-yf:hover { transform: translateY(-3px); box-shadow: 0 6px 26px rgba(52,130,137,.2); }
 
         /* ──────── ALERTS ──────── */
-        .alert { padding: .85rem 1.2rem; border-radius: 8px; margin-bottom: 1rem; }
-        .alert-success { background: var(--selected-bg); border-left: 4px solid var(--primary); color: var(--primary-dark); }
-        .alert-error { background: #fde8e8; border-left: 4px solid #d44; color: #700; }
+        .alert { display: flex; gap: .6rem; align-items: baseline; padding: .85rem 1.2rem; border-radius: 12px; margin-bottom: 1rem; }
+        .alert-success { background: var(--selected-bg); color: var(--primary-dark); }
+        .alert-error { background: #fde8e8; color: #700; }
 
-        /* ──────── FOOTER ──────── */
-        footer {
-            background: var(--primary-dark); color: rgba(255,255,255,.65);
-            text-align: center; padding: 1.75rem 1.5rem; font-size: .8rem;
+        /* ──────── FOOTER ────────
+           Arriba: logotipo, dirección y teléfono a la izquierda; enlaces a la derecha.
+           Abajo (subfooter): copyright a la izquierda e idiomas a la derecha. Mismo ancho máximo que el menú. */
+        .pie { background: var(--primary-dark); color: rgba(255,255,255,.72); font-size: .9rem; }
+        .pie a { color: rgba(255,255,255,.85); text-decoration: none; transition: color .18s; }
+        .pie a:hover { color: var(--secondary); }
+        .pie-interior { max-width: calc(var(--ancho-max) + 3rem); margin: 0 auto; padding-inline: 1.5rem; } /* contenido de 1300 px, alineado con el menú */
+
+        .pie-principal { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; padding-block: 4rem 3.5rem; }
+        .pie-logo { display: inline-flex; align-items: center; gap: .6rem; font-family: 'Montez', cursive; font-size: 3.2rem; line-height: 1; color: #fff !important; }
+        .pie-logo .logo-icono { font-size: 3rem; }
+        .pie-lema { margin: 1rem 0 1.75rem; max-width: 22rem; line-height: 1.6; }
+        .pie-contacto { list-style: none; display: grid; gap: .75rem; }
+        .pie-contacto li { display: flex; gap: .7rem; align-items: flex-start; line-height: 1.5; }
+        .pie-contacto i { color: var(--secondary); font-size: 1.05rem; margin-top: .1rem; }
+
+        .pie-enlaces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+        .pie-enlaces h2 {
+            font-size: .75rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase;
+            color: var(--secondary); margin-bottom: 1.1rem;
         }
-        footer a { color: var(--terciario); text-decoration: none; }
-        footer a:hover { color: var(--secondary); }
-        .footer-links { display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap; margin-bottom: .75rem; }
-        .footer-contacto { display: flex; justify-content: center; gap: .5rem 1.2rem; flex-wrap: wrap; margin-bottom: .9rem; }
-        .footer-contacto span, .footer-contacto a { display: inline-flex; align-items: center; gap: .35rem; }
-        .footer-idiomas { display: flex; justify-content: center; align-items: center; gap: .3rem .9rem; flex-wrap: wrap; margin-bottom: .9rem; }
-        .footer-idiomas a { display: inline-flex; align-items: center; gap: .35rem; }
-        .footer-idiomas a { padding: .2rem; border-radius: 5px; border: 2px solid transparent; opacity: .75; }
+        .pie-enlaces ul { list-style: none; display: grid; gap: .7rem; }
+
+        .pie-sub { border-top: 1px solid rgba(255,255,255,.1); }
+        .pie-sub .pie-interior { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 1.25rem; font-size: .8rem; }
+        .footer-idiomas { display: flex; align-items: center; gap: .3rem .6rem; flex-wrap: wrap; }
+        .footer-idiomas a { display: inline-flex; align-items: center; padding: .2rem; border-radius: 5px; border: 2px solid transparent; opacity: .75; }
         .footer-idiomas a:hover { opacity: 1; }
         .footer-idiomas a.activo { border-color: var(--terciario); opacity: 1; }
         .footer-idiomas .bandera { width: 26px; height: 18px; }
 
-        /* ──────── TARJETAS DE TEXTO (páginas informativas) ──────── */
-        .card-pad { padding: 2.5rem; }
-        .card-pad h2 { color: var(--primary-dark); margin-bottom: 1rem; }
-        .card-pad h3 { color: var(--primary); margin: 1.5rem 0 .5rem; }
-        .card-pad p, .card-pad li { color: #555; line-height: 1.8; }
-        .card-pad p + p { margin-top: 1rem; }
-        .card-pad ul { margin: .5rem 0 0 1.25rem; }
+        @media (max-width: 900px) {
+            .pie-principal { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: 3rem 2.5rem; }
+        }
+        @media (max-width: 560px) {
+            .pie-interior { padding-inline: 1rem; }
+            .pie-enlaces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .pie-sub .pie-interior { flex-direction: column; text-align: center; }
+        }
+
+        /* ──────── PÁGINAS DE TEXTO (aviso legal, privacidad, términos) ────────
+           Columna de lectura sobre el fondo de la página, sin tarjeta blanca:
+           títulos ligeros y una línea fina antes de cada apartado */
+        .texto-largo { max-width: 760px; margin: 0 auto; padding: 4rem 1.5rem 5rem; }
+        .texto-largo h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 300; line-height: 1.2; color: var(--primary-dark); margin-bottom: 1.25rem; }
+        .texto-largo h3 {
+            font-size: .8rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--primary);
+            margin: 2.75rem 0 .9rem; padding-top: 2rem; border-top: 1px solid var(--selected-bg);
+        }
+        .texto-largo p, .texto-largo li { color: #3f5354; line-height: 1.85; }
+        .texto-largo p + p { margin-top: 1rem; }
+        .texto-largo ul { margin: .75rem 0 0 1.25rem; }
+        .texto-largo li + li { margin-top: .35rem; }
+        .texto-largo strong { color: var(--primary-dark); font-weight: 600; }
+        .texto-largo .nota-traduccion { font-size: .8rem; color: #586b6c; text-align: center; margin-top: 3rem; }
 
         /* ──────── RESPONSIVE ──────── */
         @media (max-width: 768px) {
             .navbar { padding: .6rem 1rem; }
-            .navbar-brand { font-size: 1.8rem; }
+            .navbar-brand { font-size: 2.2rem; }
+            .navbar-brand .logo-icono { font-size: 2.1rem; }
             .page-banner { padding: 2.25rem 1rem 2rem; }
-            .page-banner h1 { font-size: 2.2rem; }
+            .page-banner h1 { letter-spacing: .1em; }
+            body:has(> main > .page-banner:first-child):not(:has(> .avisos-sesion)) main > .page-banner:first-child {
+                padding-top: calc(2.25rem + var(--alto-nav));
+            }
             .page-banner p { font-size: .95rem; }
             .container { padding: 0 1rem; }
             .section { padding-top: 2rem; padding-bottom: 2rem; }
-            .card-pad { padding: 1.5rem 1.25rem; }
-            footer { padding: 1.5rem 1rem; }
-            .footer-links { gap: .5rem 1rem; }
+            .texto-largo { padding: 2.5rem 1.25rem 3.5rem; }
         }
     </style>
     @stack('styles')
 </head>
 <body>
 
-<nav class="navbar">
+{{-- Accesibilidad: primer elemento al pulsar Tab, salta el menú y va al contenido --}}
+<a href="#contenido" class="saltar">{{ __('Saltar al contenido') }}</a>
+
+<nav class="navbar" aria-label="{{ __('Menú principal') }}">
     <a href="{{ route('home') }}" class="navbar-brand"><span class="logo-icono" aria-hidden="true"></span>YoguiFit</a>
 
     <div class="nav-links">
-        <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">
-            <i class="bi bi-house-door"></i> {{ __('Inicio') }}
-        </a>
-        <a href="{{ route('servicios') }}" class="{{ request()->routeIs('servicios') ? 'active' : '' }}">
-            <i class="bi bi-grid-3x3-gap"></i> {{ __('Servicios') }}
-        </a>
+        <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}" @if(request()->routeIs('home')) aria-current="page" @endif>{{ __('Inicio') }}</a>
+        <a href="{{ route('servicios') }}" class="{{ request()->routeIs('servicios') ? 'active' : '' }}" @if(request()->routeIs('servicios')) aria-current="page" @endif>{{ __('Servicios') }}</a>
         @auth
-        <a href="{{ route('citas') }}" class="{{ request()->routeIs('citas') ? 'active' : '' }}">
-            <i class="bi bi-clock-history"></i> {{ __('Mis citas') }}
-        </a>
+        <a href="{{ route('citas') }}" class="{{ request()->routeIs('citas') ? 'active' : '' }}" @if(request()->routeIs('citas')) aria-current="page" @endif>{{ __('Mis citas') }}</a>
         @if(Auth::user()->is_admin)
-        <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.*') ? 'active' : '' }}">
-            <i class="bi bi-speedometer2"></i> {{ __('Panel') }}
-        </a>
+        <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.*') ? 'active' : '' }}" @if(request()->routeIs('admin.*')) aria-current="page" @endif>{{ __('Panel') }}</a>
         @endif
         @endauth
+        <a href="{{ route('contacto') }}" class="{{ request()->routeIs('contacto') ? 'active' : '' }}" @if(request()->routeIs('contacto')) aria-current="page" @endif>{{ __('Contacto') }}</a>
     </div>
 
     <div class="header-derecha">
@@ -376,7 +503,8 @@
 
 {{-- ──────── MENÚ LATERAL ──────── --}}
 <div class="menu-fondo" id="menuFondo"></div>
-<aside class="menu-lateral" id="menuLateral" aria-label="{{ __('Menú') }}">
+{{-- Cerrado lleva «inert»: ni el tabulador ni el lector de pantalla entran en él --}}
+<aside class="menu-lateral" id="menuLateral" aria-label="{{ __('Menú') }}" inert>
     <div class="menu-cabecera">
         <button type="button" class="menu-cerrar" id="cerrarMenu" aria-label="{{ __('Cerrar menú') }}"><i class="bi bi-x-lg"></i></button>
         @auth
@@ -429,67 +557,137 @@
     </div>
 </aside>
 
-<div class="divider-teal"></div>
+<div class="divider-teal divider-cabecera"></div>
 
 @if(session('success'))
-    <div class="container" style="padding-top:1rem">
-        <div class="alert alert-success"><i class="bi bi-check-circle"></i> {{ session('success') }}</div>
+    <div class="container avisos-sesion" style="padding-top:1rem">
+        <div class="alert alert-success" role="status"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ session('success') }}</div>
     </div>
 @endif
 @error('inicio')
-    <div class="container" style="padding-top:1rem">
-        <div class="alert alert-error"><i class="bi bi-exclamation-circle"></i> {{ $message }}</div>
+    <div class="container avisos-sesion" style="padding-top:1rem">
+        <div class="alert alert-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ $message }}</div>
     </div>
 @enderror
 @if(session('error'))
-    <div class="container" style="padding-top:1rem">
-        <div class="alert alert-error"><i class="bi bi-exclamation-circle"></i> {{ session('error') }}</div>
+    <div class="container avisos-sesion" style="padding-top:1rem">
+        <div class="alert alert-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ session('error') }}</div>
     </div>
 @endif
 
-<main>
+<main id="contenido" tabindex="-1">
     @yield('content')
 </main>
 
 <div class="divider-teal"></div>
 
-<footer>
-    @php $telefono = \App\Models\Ajuste::valor('centro_telefono'); $email = \App\Models\Ajuste::valor('centro_email'); @endphp
-    <div class="footer-contacto">
-        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $telefono) }}"><i class="bi bi-telephone"></i> {{ $telefono }}</a>
-        <a href="mailto:{{ $email }}"><i class="bi bi-envelope"></i> {{ $email }}</a>
-        <span><i class="bi bi-geo-alt"></i> {{ \App\Models\Ajuste::valor('centro_direccion') }}</span>
+<footer class="pie">
+    @php
+        $telefono = \App\Models\Ajuste::valor('centro_telefono');
+        $email = \App\Models\Ajuste::valor('centro_email');
+    @endphp
+    <div class="pie-interior pie-principal">
+        {{-- Izquierda: logotipo, lema, dirección y contacto (Panel › Configuración › Datos del centro) --}}
+        <div class="pie-marca">
+            <a href="{{ route('home') }}" class="pie-logo"><span class="logo-icono" aria-hidden="true"></span>YoguiFit</a>
+            <p class="pie-lema">{{ __('Especialistas en terapia deportiva y masaje Thai Fusión') }}</p>
+            <ul class="pie-contacto">
+                <li><i class="bi bi-geo-alt" aria-hidden="true"></i> <span>{{ \App\Models\Ajuste::valor('centro_direccion') }}</span></li>
+                <li><i class="bi bi-telephone" aria-hidden="true"></i> <a href="tel:{{ preg_replace('/[^0-9+]/', '', $telefono) }}">{{ $telefono }}</a></li>
+                <li><i class="bi bi-envelope" aria-hidden="true"></i> <a href="mailto:{{ $email }}">{{ $email }}</a></li>
+            </ul>
+        </div>
+
+        {{-- Derecha: enlaces en tres columnas --}}
+        <nav class="pie-enlaces" aria-label="{{ __('Enlaces del pie de página') }}">
+            <div>
+                <h2>{{ __('Explora') }}</h2>
+                <ul>
+                    <li><a href="{{ route('home') }}">{{ __('Inicio') }}</a></li>
+                    <li><a href="{{ route('servicios') }}">{{ __('Servicios') }}</a></li>
+                    <li><a href="{{ route('niveles') }}">{{ __('Niveles de fidelidad') }}</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>{{ __('Información') }}</h2>
+                <ul>
+                    <li><a href="{{ route('acerca-de') }}">{{ __('Acerca de') }}</a></li>
+                    <li><a href="{{ route('contacto') }}">{{ __('Contacto') }}</a></li>
+                    <li><a href="{{ route('donde-estamos') }}">{{ __('Dónde estamos') }}</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>{{ __('Legal') }}</h2>
+                <ul>
+                    <li><a href="{{ route('aviso-legal') }}">{{ __('Aviso legal') }}</a></li>
+                    <li><a href="{{ route('politica-privacidad') }}">{{ __('Política de privacidad') }}</a></li>
+                    <li><a href="{{ route('terminos-condiciones') }}">{{ __('Términos y condiciones') }}</a></li>
+                </ul>
+            </div>
+        </nav>
     </div>
-    <div class="footer-links">
-        <a href="{{ route('contacto') }}">{{ __('Contacto') }}</a>
-        <a href="{{ route('donde-estamos') }}">{{ __('Dónde estamos') }}</a>
-        <a href="{{ route('acerca-de') }}">{{ __('Acerca de') }}</a>
-        <a href="{{ route('aviso-legal') }}">{{ __('Aviso legal') }}</a>
-        <a href="{{ route('politica-privacidad') }}">{{ __('Política de privacidad') }}</a>
-        <a href="{{ route('terminos-condiciones') }}">{{ __('Términos y condiciones') }}</a>
+
+    {{-- Subfooter: copyright a la izquierda e idiomas a la derecha --}}
+    <div class="pie-sub">
+        <div class="pie-interior">
+            <p>© {{ date('Y') }} YoguiFit · {{ __('Versión') }} {{ $versionApp ?? '—' }}</p>
+            @if(count(\App\Models\Ajuste::idiomasActivos()) > 1)
+            <div class="footer-idiomas" role="group" aria-label="{{ __('Idioma') }}">
+                @foreach(\App\Models\Ajuste::idiomasActivos() as $codigo => $nombre)
+                    <a href="{{ route('idioma', $codigo) }}" class="{{ app()->getLocale() === $codigo ? 'activo' : '' }}" title="{{ $nombre }}" aria-label="{{ $nombre }}" @if(app()->getLocale() === $codigo) aria-current="true" @endif><img src="{{ \App\Models\Ajuste::bandera($codigo) }}" alt="" class="bandera"></a>
+                @endforeach
+            </div>
+            @endif
+        </div>
     </div>
-    @if(count(\App\Models\Ajuste::idiomasActivos()) > 1)
-    <div class="footer-idiomas">
-        <i class="bi bi-translate"></i>
-        @foreach(\App\Models\Ajuste::idiomasActivos() as $codigo => $nombre)
-            <a href="{{ route('idioma', $codigo) }}" class="{{ app()->getLocale() === $codigo ? 'activo' : '' }}" title="{{ $nombre }}" aria-label="{{ $nombre }}"><img src="{{ \App\Models\Ajuste::bandera($codigo) }}" alt="" class="bandera"></a>
-        @endforeach
-    </div>
-    @endif
-    <p>© {{ date('Y') }} YoguiFit · {{ __('Especialistas en terapia deportiva y masaje Thai Fusión') }} · {{ __('Versión') }} {{ $versionApp ?? '—' }}</p>
 </footer>
 
 <script>
+    // Barra de menú: transparente arriba y con efecto cristal al hacer scroll.
+    // - Clase .nav-scroll: en cuanto se baja un poco (páginas con fondo claro arriba).
+    // - Variable --progreso-nav (0 → 1 en los primeros 350 px): en las páginas con cabecera oscura
+    //   la barra se va volviendo translúcida poco a poco, al ritmo del scroll.
+    const barra = document.querySelector('.navbar');
+    const RECORRIDO_BARRA = 350;
+    let pendienteBarra = false;
+    function actualizarBarra() {
+        pendienteBarra = false;
+        const progreso = Math.min(window.scrollY / RECORRIDO_BARRA, 1);
+        barra.style.setProperty('--progreso-nav', progreso.toFixed(3));
+        barra.classList.toggle('nav-scroll', window.scrollY > 8);
+    }
+    function alHacerScroll() {
+        // Se calcula una sola vez por fotograma (requestAnimationFrame), aunque lleguen muchos eventos
+        if (!pendienteBarra) { pendienteBarra = true; requestAnimationFrame(actualizarBarra); }
+    }
+    // Alto real de la barra (variable CSS --alto-nav), para que la cabecera de la página encaje debajo.
+    // ResizeObserver lo vuelve a medir si cambia (al cargar las fuentes, al girar el móvil…)
+    function medirBarra() {
+        document.documentElement.style.setProperty('--alto-nav', barra.offsetHeight + 'px');
+    }
+    window.addEventListener('scroll', alHacerScroll, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(medirBarra).observe(barra);
+    actualizarBarra();
+    medirBarra();
+
     // Abrir y cerrar el menú lateral
     const botonMenu = document.getElementById('abrirMenu');
 
+    const menuLateral = document.getElementById('menuLateral');
+
+    // Al abrir, el foco pasa al menú; al cerrar, vuelve al botón (navegación con teclado)
     function abrirMenu() {
         document.body.classList.add('menu-abierto');
         botonMenu.setAttribute('aria-expanded', 'true');
+        menuLateral.inert = false;
+        document.getElementById('cerrarMenu').focus();
     }
     function cerrarMenu() {
+        if (!document.body.classList.contains('menu-abierto')) return;
         document.body.classList.remove('menu-abierto');
         botonMenu.setAttribute('aria-expanded', 'false');
+        menuLateral.inert = true;
+        botonMenu.focus();
     }
 
     botonMenu.addEventListener('click', abrirMenu);

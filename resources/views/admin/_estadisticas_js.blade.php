@@ -196,7 +196,7 @@
     }
 
     // ── Gráficas (Chart.js) ──
-    Chart.defaults.font.family = "'Geologica', sans-serif";
+    Chart.defaults.font.family = "'Raleway', sans-serif";
     Chart.defaults.font.size = 12;
     Chart.defaults.color = COLORES.texto;
     if (sinMovimiento) Chart.defaults.animation = false;

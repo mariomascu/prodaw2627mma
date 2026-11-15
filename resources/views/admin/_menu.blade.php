@@ -31,7 +31,7 @@
     .badge-cancelada { background: #fde8e8; color: #700; }
 
     .btn-peq { padding: .4rem .9rem; font-size: .82rem; }
-    .btn-peligro { background: #fff; color: #c33; border: 2px solid #f3c4c4; border-radius: 25px; padding: .4rem .9rem; font-size: .82rem; cursor: pointer; font-family: 'Geologica', sans-serif; display: inline-flex; align-items: center; gap: .3rem; }
+    .btn-peligro { background: #fff; color: #c33; border: 2px solid #f3c4c4; border-radius: 25px; padding: .4rem .9rem; font-size: .82rem; cursor: pointer; font-family: 'Raleway', sans-serif; display: inline-flex; align-items: center; gap: .3rem; }
     .btn-peligro:hover { background: #fde8e8; }
 
     /* Formularios */
@@ -39,12 +39,12 @@
     .campo label { display: block; font-size: .88rem; font-weight: 500; color: var(--primary-dark); margin-bottom: .35rem; }
     .campo input[type=text], .campo input[type=number], .campo input[type=search], .campo input[type=date], .campo select, .campo textarea {
         width: 100%; padding: .65rem .9rem; border: 2px solid var(--selected-bg); border-radius: 10px;
-        font-family: 'Geologica', sans-serif; font-size: .92rem; color: #333; background: #fff; outline: none;
+        font-family: 'Raleway', sans-serif; font-size: .92rem; color: #333; background: #fff; outline: none;
     }
     .campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--primary); }
     .campo .ayuda { font-size: .78rem; color: #888; margin-top: .25rem; }
     .campo .error { font-size: .8rem; color: #d44; margin-top: .25rem; }
-    select.estado { padding: .35rem .6rem; border: 2px solid var(--selected-bg); border-radius: 8px; font-family: 'Geologica', sans-serif; font-size: .82rem; }
+    select.estado { padding: .35rem .6rem; border: 2px solid var(--selected-bg); border-radius: 8px; font-family: 'Raleway', sans-serif; font-size: .82rem; }
 
     @media (max-width: 768px) {
         .admin-wrap { padding-bottom: 2rem; }
@@ -54,8 +54,8 @@
 </style>
 @endpush
 
-<div class="page-banner" style="padding-top:2rem;padding-bottom:1.75rem">
-    <h1><i class="bi bi-speedometer2"></i> {{ __('Panel de administración') }}</h1>
+<div class="page-banner">
+    <h1>{{ __('Panel de administración') }}</h1>
 </div>
 
 <div class="container" style="padding-top:1.75rem">

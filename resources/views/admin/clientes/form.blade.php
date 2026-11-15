@@ -7,7 +7,7 @@
     .rejilla-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 1rem; }
     .campo input[type=email] {
         width: 100%; padding: .65rem .9rem; border: 2px solid var(--selected-bg); border-radius: 10px;
-        font-family: 'Geologica', sans-serif; font-size: .92rem; color: #333; background: #fff; outline: none;
+        font-family: 'Raleway', sans-serif; font-size: .92rem; color: #333; background: #fff; outline: none;
     }
 </style>
 @endpush

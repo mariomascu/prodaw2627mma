@@ -18,12 +18,10 @@
         background: #fff; border-radius: 14px;
         padding: 1.4rem 1.6rem; margin-bottom: 1.2rem;
         box-shadow: 0 2px 12px rgba(52,130,137,.1);
-        border-left: 5px solid var(--primary);
         display: flex; align-items: flex-start; gap: 1.2rem;
         flex-wrap: wrap;
     }
-    .cita-card.cita-cancelada { border-left-color: #e3b5b5; opacity: .75; }
-    .cita-card.cita-pendiente { border-left-color: #f0c36d; }
+    .cita-card.cita-cancelada { opacity: .75; } /* el estado se ve en la etiqueta (.badge) */
     .cita-fecha {
         width: 64px; flex-shrink: 0; text-align: center; border-radius: 10px; overflow: hidden;
         background: var(--selected-bg); color: var(--primary-dark);
@@ -53,7 +51,7 @@
     .qr-ayuda { font-size: .8rem; color: #888; margin-bottom: 1rem; }
     .btn-cancelar {
         display: inline-flex; align-items: center; gap: .3rem; background: #fff; color: #c33;
-        border: 2px solid #f3c4c4; border-radius: 25px; cursor: pointer; font-family: 'Geologica', sans-serif;
+        border: 2px solid #f3c4c4; border-radius: 25px; cursor: pointer; font-family: 'Raleway', sans-serif;
     }
     .btn-cancelar:hover { background: #fde8e8; }
     .badge {
@@ -65,7 +63,7 @@
     .bono-card {
         background: #fff; border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1.2rem;
         box-shadow: 0 2px 12px rgba(52,130,137,.1); display: flex; align-items: center; gap: .9rem; flex-wrap: wrap;
-        font-size: .9rem; color: #555; border-left: 5px solid var(--salmon);
+        font-size: .9rem; color: #555;
     }
     .bono-card > i { font-size: 1.8rem; color: var(--salmon); }
     .bono-card strong { color: var(--primary-dark); }
@@ -88,8 +86,9 @@
 
 @section('content')
 
-<div class="page-banner">
-    <h1><i class="bi bi-clock-history"></i> {{ __('Mis citas') }}</h1>
+{{-- Banner con foto (estilo .page-banner.con-foto del layout) --}}
+<div class="page-banner con-foto" style="--foto: url('{{ asset('img/masaje_relajante_velas.webp') }}')">
+    <h1>{{ __('Mis citas') }}</h1>
     <p>{{ __('Tus reservas, cambios y nivel de fidelidad') }}</p>
 </div>
 

@@ -6,16 +6,17 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>YoguiFit</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Montez&family=Geologica:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montez&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         :root {
-            --primary: #348289; --primary2: #58999D; --primary-dark: #123437;
+            --primary: #2F7A81; --primary2: #58999D; --primary-dark: #123437;
             --terciario: #92CBC5; --secondary: #8ED4CC; --salmon: #F9A392; --selected-bg: #D7E5E3;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Geologica', sans-serif;
+            font-family: 'Raleway', sans-serif;
+            font-variant-numeric: lining-nums;
             background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--secondary) 100%);
             min-height: 100vh;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -47,7 +48,7 @@
         .form-group input[type=email],
         .form-group input[type=password] {
             width: 100%; padding: .7rem 1rem; border: 2px solid var(--selected-bg);
-            border-radius: 10px; font-family: 'Geologica', sans-serif; font-size: .9rem; outline: none;
+            border-radius: 10px; font-family: 'Raleway', sans-serif; font-size: .9rem; outline: none;
             transition: border-color .2s; color: #333;
         }
         .form-group input:focus { border-color: var(--primary); }
@@ -55,7 +56,7 @@
         .btn-auth {
             width: 100%; padding: .75rem; border-radius: 25px;
             background: var(--primary); color: #fff; border: none;
-            font-family: 'Geologica', sans-serif; font-size: .95rem; font-weight: 600;
+            font-family: 'Raleway', sans-serif; font-size: .95rem; font-weight: 600;
             cursor: pointer; transition: background .18s; margin-top: .5rem;
         }
         .btn-auth:hover { background: var(--primary2); }

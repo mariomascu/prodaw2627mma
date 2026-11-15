@@ -51,7 +51,7 @@
         border-radius: 14px; padding: 1.75rem 2.5rem;
         cursor: pointer; transition: all .2s;
         display: flex; flex-direction: column; align-items: center; gap: .7rem;
-        font-family: 'Geologica', sans-serif;
+        font-family: 'Raleway', sans-serif;
         font-size: .95rem; color: var(--primary-dark);
         min-width: 140px;
     }
@@ -68,7 +68,7 @@
         background: var(--selected-bg); border: 2px solid transparent;
         border-radius: 10px; padding: .9rem 1.2rem;
         cursor: pointer; transition: all .2s;
-        font-family: 'Geologica', sans-serif; font-size: .92rem;
+        font-family: 'Raleway', sans-serif; font-size: .92rem;
         color: var(--primary-dark); text-align: left;
         display: flex; align-items: center; gap: .6rem;
     }
@@ -88,7 +88,7 @@
     .form-group input, .form-group select {
         width: 100%; padding: .75rem 1rem;
         border: 2px solid var(--selected-bg); border-radius: 10px;
-        font-family: 'Geologica', sans-serif; font-size: .95rem;
+        font-family: 'Raleway', sans-serif; font-size: .95rem;
         color: #333; background: #fff;
         transition: border-color .2s;
         outline: none;
@@ -129,7 +129,7 @@
 @section('content')
 
 <div class="page-banner">
-    <h1><i class="bi bi-person-check"></i> {{ __('Cuéntanos sobre ti') }}</h1>
+    <h1>{{ __('Cuéntanos sobre ti') }}</h1>
     <p>{{ __('Solo te lo preguntamos una vez: así podemos ofrecerte el tratamiento más adecuado') }}</p>
 </div>
 

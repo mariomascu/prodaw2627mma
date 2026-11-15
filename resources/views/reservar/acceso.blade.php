@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="page-banner">
-    <h1><i class="bi bi-calendar-check"></i> {{ __('Reservar') }}</h1>
+    <h1>{{ __('Reservar') }}</h1>
     <p>{{ __('Para reservar necesitas una cuenta de cliente') }}</p>
 </div>
 

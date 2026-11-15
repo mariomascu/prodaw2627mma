@@ -18,7 +18,7 @@
         border: 2px solid var(--primary);
         background: transparent;
         color: var(--primary);
-        font-family: 'Geologica', sans-serif;
+        font-family: 'Raleway', sans-serif;
         font-size: .9rem;
         font-weight: 500;
         cursor: pointer;
@@ -132,8 +132,9 @@
     .servicio-precio { margin-left: auto; font-size: 1.4rem; font-weight: 700; color: var(--primary-dark); white-space: nowrap; }
 
     /* «Lo quiero» de las tarjetas: verde y de todo el ancho */
-    .btn-salmon.btn-peq-servicio { width: 100%; justify-content: center; background: var(--primary); font-size: .9rem; padding: .65rem 1.2rem; }
-    .btn-salmon.btn-peq-servicio:hover { background: var(--primary-dark); }
+    /* «Lo quiero» de las tarjetas: fondo verde, así que el texto va en blanco (el salmón normal lleva texto oscuro) */
+    .btn-salmon.btn-peq-servicio { width: 100%; justify-content: center; background: var(--primary); color: #fff; font-size: .9rem; padding: .65rem 1.2rem; }
+    .btn-salmon.btn-peq-servicio:hover { background: var(--primary-dark); color: #fff; }
     .servicio-footer { border-top: 1px solid var(--selected-bg); padding-top: .75rem; }
 
     /* Selector de vista: tarjetas o lista */
@@ -220,8 +221,9 @@
 
 @section('content')
 
-<div class="page-banner">
-    <h1><i class="bi bi-grid-3x3-gap"></i> {{ __('Servicios') }}</h1>
+{{-- Banner con foto de fondo (estilo .page-banner.con-foto del layout) --}}
+<div class="page-banner con-foto" style="--foto: url('{{ asset('img/exfoliacion_sal.webp') }}')">
+    <h1>{{ __('Servicios') }}</h1>
     <p>{{ __('Descubre toda nuestra oferta de masajes, yoga y formación') }}</p>
 </div>
 
@@ -237,6 +239,8 @@
 </div>
 
 @php $descuento = auth()->user()?->nivel()['descuento'] ?? 0; @endphp
+{{-- Zona de las tarjetas con la marca de agua del logotipo (.con-marca-agua, en el layout) --}}
+<div class="con-marca-agua">
 <div class="container">
     <nav class="selector-vista" aria-label="{{ __('Vista de los servicios') }}">
         <div>
@@ -250,6 +254,7 @@
         @php $porTipo = $servicios->groupBy('tipo'); @endphp
         @foreach(['masajes' => 'bi-hand-index-thumb-fill', 'yoga' => 'bi-flower1', 'cursos' => 'bi-mortarboard-fill'] as $clave => $icono)
             <h2 class="seccion-titulo" id="tipo-{{ $clave }}"><i class="bi {{ $icono }}"></i> {{ __(\App\Models\Servicio::TIPOS[$clave]) }}</h2>
+            @if($clave === 'cursos') @include('reservar._aviso-cursos') @endif
             @foreach($porTipo[$clave] ?? [] as $servicio)
             <div class="tarifa-card">
                 <button type="button" class="tarifa-header" aria-expanded="false" aria-controls="tarifa-{{ $servicio->id }}">
@@ -269,6 +274,8 @@
         @endforeach
     </div>
     @else
+    {{-- Nota aclaratoria de los cursos (admisión por la administradora y grupo mínimo) --}}
+    @if($tipo === 'cursos') @include('reservar._aviso-cursos') @endif
     <div class="servicios-grid">
         @forelse($servicios as $servicio)
         <article class="servicio-card" style="--i: {{ $loop->index }}">
@@ -310,6 +317,7 @@
         @endforelse
     </div>
     @endif
+</div>
 </div>
 
 @auth

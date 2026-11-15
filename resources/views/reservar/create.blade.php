@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="page-banner">
-    <h1><i class="bi bi-calendar-check"></i> {{ __('Confirmar reserva') }}</h1>
+    <h1>{{ __('Confirmar reserva') }}</h1>
     <p>{{ __('Revisa el servicio y envíanos tu solicitud') }}</p>
 </div>
 
@@ -28,6 +28,8 @@
         <form method="POST" action="{{ route('reservar.store', $servicio) }}" class="reserva-accion">
             @csrf
             <h3>{{ __('Tus datos') }}</h3>
+            {{-- Nota aclaratoria: el curso necesita admisión y un grupo mínimo --}}
+            @include('reservar._aviso-cursos')
             <p>
                 {{ __('Reservas como') }} <strong>{{ $user->name }}</strong> ({{ $user->email }}).
                 {{ __('Te llamaremos o escribiremos por WhatsApp para confirmar el día y la hora.') }}

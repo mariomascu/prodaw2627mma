@@ -4,7 +4,7 @@
 
     Cabecera: es una imagen (public/img/email/cabecera.png, logo + «YoguiFit» en la fuente Montez)
     incrustada en el correo, porque Gmail y Outlook no cargan fuentes web: así se ve igual en todos.
-    El texto usa Geologica (la fuente de la web) donde el programa de correo lo permite (Apple Mail,
+    El texto usa Raleway (la fuente de la web) donde el programa de correo lo permite (Apple Mail,
     iPhone, Thunderbird…); si no, Arial.
 --}}
 @php
@@ -18,12 +18,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>YoguiFit</title>
-    <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600&display=swap" rel="stylesheet">
     <style>
-        body, table, td, p, a, h1, div { font-family: 'Geologica', Arial, Helvetica, sans-serif; }
+        body, table, td, p, a, h1, div { font-family: 'Raleway', Arial, Helvetica, sans-serif; font-variant-numeric: lining-nums; }
     </style>
 </head>
-<body style="margin:0;padding:0;background:#eef4f3;font-family:'Geologica',Arial,Helvetica,sans-serif;color:#1a1a1a">
+<body style="margin:0;padding:0;background:#eef4f3;font-family:'Raleway',Arial,Helvetica,sans-serif;color:#1a1a1a">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4f3;padding:24px 12px">
     <tr><td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden">

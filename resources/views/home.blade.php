@@ -1,203 +1,601 @@
+{{--
+    PORTADA (ruta «home», HomeController@index)
+
+    Inspirada en la web real del centro (www.yoguifit.com), con el mismo orden de secciones:
+      1. Hero con slider ......... datos en HomeController ($diapositivas), JS en resources/js/hero-slider.js
+      2. Accesos rápidos
+      3. Tipos de masajes ........ los 3 primeros masajes de la base de datos ($masajes)
+      4. «Ama tu cuerpo»
+      5. Bienvenidos a YoguiFit .. horario flexible e indicaciones
+      5b. Niveles de fidelidad ... escala Bronze/Silver/Gold (partials/escala-niveles) y nivel del cliente
+      6. Cursos (#cursos) ........ AVISO: admisión por la administradora y grupo mínimo
+      7. Opiniones de clientes
+      8. Haz un regalo / ¿Alguna duda?
+    Fotos: public/img/ (las de public/img/home/ vienen de la web real, convertidas a WebP).
+--}}
 @extends('layouts.yoguifit')
 @section('title', 'YoguiFit — ' . __('Inicio'))
 
 @push('styles')
 <style>
-    .hero {
-        /* Fondo de mandala en mosaico (public/img/fondo_mandala_blanco_contraste.webp) */
-        background: #e6f1ef url('{{ asset('img/fondo_mandala_blanco_contraste.webp') }}') repeat center top;
-        min-height: 80vh;
-        display: flex; align-items: center; justify-content: center;
-        text-align: center; color: var(--primary-dark); padding: 3rem 1.5rem;
-        position: relative; overflow: hidden;
-    }
-    .hero-content { position: relative; max-width: 820px; width: 100%; }
-    .hero-logo {
-        font-family: 'Montez', cursive;
-        font-size: 5rem;
-        line-height: 1;
-        margin-bottom: .5rem;
-        color: var(--primary);
-        display: inline-flex; align-items: center; gap: .25em;
-    }
-    .hero-logo .logo-icono { font-size: .95em; }
-    .hero-slogan {
-        font-size: 1.15rem;
-        font-weight: 400;
-        color: var(--primary-dark);
-        margin-bottom: 2.5rem;
-        letter-spacing: .02em;
-    }
-    .hero-divider {
-        width: 80px; height: 3px;
-        background: var(--primary);
-        margin: 1rem auto 2rem;
-        border-radius: 2px;
-    }
-    .hero-actions {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 1rem;
-        max-width: 430px;
-        margin: 0 auto;
-    }
-    /* Botones del hero: verde turquesa */
-    .action-card {
-        background: var(--primary);
-        border: 1px solid var(--primary);
-        border-radius: 14px;
-        padding: 1.5rem 1rem;
-        text-decoration: none;
+    /* ═══════════════ 1. HERO CON SLIDER ═══════════════ */
+    .hero-slider {
+        position: relative;
+        height: clamp(520px, 86vh, 780px);
+        overflow: hidden;
+        background: var(--primary-dark);
         color: #fff;
-        box-shadow: 0 6px 18px rgba(52,130,137,.28);
-        transition: background .2s, transform .2s, box-shadow .2s;
-        display: flex; flex-direction: column; align-items: center; gap: .6rem;
+        isolation: isolate;
     }
-    .action-card:hover {
-        background: var(--primary2);
-        transform: translateY(-4px);
-        box-shadow: 0 10px 24px rgba(52,130,137,.35);
-        color: #fff;
+    .slide {
+        position: absolute; inset: 0;
+        opacity: 0; visibility: hidden;
+        transition: opacity 1.1s ease, visibility 0s linear 1.1s;
     }
-    .action-card i { font-size: 2.2rem; color: #fff; }
-    .action-card span { font-size: .95rem; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; text-align: center; }
-    .hero-reservar { margin-top: 1.75rem; }
-    .btn-reservar-hero {
-        display: inline-flex; align-items: center; gap: .5rem;
-        background: var(--primary-dark); color: #fff; text-decoration: none;
-        font-size: 1rem; padding: .85rem 2.2rem; border-radius: 25px;
-        box-shadow: 0 6px 20px rgba(18,52,55,.3);
-        text-transform: uppercase; letter-spacing: .05em; font-weight: 500;
-        transition: background .2s, transform .2s;
+    .slide.is-active { opacity: 1; visibility: visible; transition: opacity 1.1s ease; z-index: 1; }
+    .slide img {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover; object-position: var(--foco, center);
+        transform: scale(1.02);
+        transition: transform 7.5s ease-out;
     }
-    .btn-reservar-hero:hover { background: var(--primary); color: #fff; transform: translateY(-2px); }
+    /* Zoom muy lento de la foto activa (efecto «Ken Burns») */
+    .slide.is-active img { transform: scale(1.1); }
+    /* Velo de color para que el texto se lea siempre (contraste AA) */
+    .slide::after {
+        content: ''; position: absolute; inset: 0;
+        background:
+            linear-gradient(90deg, rgba(18,52,55,.92) 0%, rgba(18,52,55,.72) 38%, rgba(18,52,55,.15) 72%, rgba(18,52,55,0) 100%),
+            linear-gradient(0deg, rgba(18,52,55,.55) 0%, rgba(18,52,55,0) 35%);
+    }
+    .slide-contenido {
+        position: relative; z-index: 2; height: 100%;
+        max-width: 1180px; margin: 0 auto; padding: var(--alto-nav, 66px) 1.5rem 6.5rem; /* arriba: hueco del menú transparente */
+        display: flex; flex-direction: column; justify-content: center;
+    }
+    .slide-contenido > * { max-width: 34rem; }
+    .slide-antetitulo {
+        display: inline-flex; align-items: center; gap: .6rem;
+        font-size: .8rem; font-weight: 500; letter-spacing: .22em; text-transform: uppercase;
+        color: var(--secondary);
+    }
+    .slide-antetitulo::before { content: ''; width: 2.2rem; height: 1px; background: currentColor; }
+    .slide-titulo {
+        font-size: clamp(2.3rem, 5.2vw, 4rem); font-weight: 300; line-height: 1.05;
+        letter-spacing: -.01em; margin: 1rem 0 1.1rem;
+    }
+    .slide-texto { font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.65; color: rgba(255,255,255,.9); font-weight: 300; }
+    .slide-acciones { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; }
+    /* Entrada escalonada del texto de la diapositiva activa */
+    .slide .slide-contenido > * { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+    .slide.is-active .slide-contenido > * { opacity: 1; transform: none; }
+    .slide.is-active .slide-contenido > :nth-child(2) { transition-delay: .12s; }
+    .slide.is-active .slide-contenido > :nth-child(3) { transition-delay: .24s; }
+    .slide.is-active .slide-contenido > :nth-child(4) { transition-delay: .36s; }
 
-    /* Sección características */
-    .features { background: #fff; padding: 4rem 0; }
-    .features-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 2rem;
+    .btn-hero {
+        display: inline-flex; align-items: center; gap: .55rem;
+        padding: .95rem 1.9rem; border-radius: 999px; text-decoration: none;
+        font-size: .88rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+        transition: background .2s, color .2s, transform .2s;
     }
-    .feature-item { text-align: center; padding: 1.5rem; }
-    .feature-item i {
-        font-size: 3rem;
-        color: var(--primary);
-        margin-bottom: 1rem;
-    }
-    .feature-item h3 {
-        font-size: 1.1rem;
-        color: var(--primary-dark);
-        margin-bottom: .5rem;
-        font-weight: 600;
-    }
-    .feature-item p { font-size: .9rem; color: #666; line-height: 1.6; }
+    .btn-hero-principal { background: var(--salmon); color: var(--primary-dark); }
+    .btn-hero-principal:hover { background: #fff; color: var(--primary-dark); transform: translateY(-2px); }
+    .btn-hero-secundario { color: #fff; border: 1px solid rgba(255,255,255,.6); }
+    .btn-hero-secundario:hover { background: rgba(255,255,255,.14); color: #fff; }
 
-    /* CTA sección */
-    .cta-section {
-        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-        padding: 4rem 1.5rem;
-        text-align: center;
-        color: #fff;
+    /* Controles: solo se ven si el JavaScript está activo (clase .is-listo) */
+    .slider-controles {
+        position: absolute; z-index: 3; left: 0; right: 0; bottom: 4rem; /* por encima de la tarjeta de accesos rápidos */
+        max-width: 1180px; margin: 0 auto; padding: 0 1.5rem;
+        display: none; align-items: center; justify-content: space-between; gap: 1rem;
     }
-    .cta-section h2 {
-        font-family: 'Montez', cursive;
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
+    .hero-slider.is-listo .slider-controles { display: flex; }
+    .slider-puntos { display: flex; gap: .55rem; list-style: none; }
+    .slider-punto {
+        position: relative; width: 2.6rem; height: 24px; padding: 0; border: 0; background: none; cursor: pointer;
     }
-    .cta-section p { font-size: 1rem; opacity: .88; margin-bottom: 2rem; }
-    .cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .slider-punto::before, .slider-punto::after {
+        content: ''; position: absolute; left: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 3px;
+    }
+    .slider-punto::before { right: 0; background: rgba(255,255,255,.38); }
+    .slider-punto::after { width: 0; background: #fff; }
+    .slider-punto[aria-current="true"]::after { width: 100%; }
+    .hero-slider.is-animando .slider-punto[aria-current="true"]::after { animation: progreso var(--intervalo, 6s) linear forwards; }
+    @keyframes progreso { from { width: 0; } to { width: 100%; } }
 
+    .slider-botones { display: flex; gap: .5rem; }
+    .slider-boton {
+        width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
+        display: grid; place-items: center; font-size: 1.15rem;
+        background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.45);
+        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        transition: background .2s, color .2s;
+    }
+    .slider-boton:hover { background: #fff; color: var(--primary-dark); }
+    .slider-contador { font-size: .8rem; letter-spacing: .12em; color: rgba(255,255,255,.85); margin-right: .5rem; align-self: center; font-variant-numeric: tabular-nums; }
+
+    /* ═══════════════ 2. ACCESOS RÁPIDOS ═══════════════ */
+    .accesos { position: relative; z-index: 5; margin-top: -2.5rem; }
+    .accesos-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        background: #fff; border-radius: 18px; overflow: hidden;
+        box-shadow: 0 18px 50px rgba(18,52,55,.16);
+    }
+    .acceso {
+        display: flex; align-items: center; gap: 1rem; padding: 1.5rem 1.6rem;
+        text-decoration: none; color: var(--primary-dark);
+        transition: background .2s;
+    }
+    .acceso + .acceso { border-left: 1px solid var(--selected-bg); }
+    .acceso:hover { background: #f3f8f7; }
+    .acceso i { font-size: 1.6rem; color: var(--primary); width: 3rem; height: 3rem; display: grid; place-items: center; background: var(--selected-bg); border-radius: 50%; flex-shrink: 0; }
+    .acceso strong { display: block; font-weight: 500; }
+    .acceso small { color: #586b6c; font-size: .82rem; }
+
+    /* ═══════════════ TÍTULOS DE SECCIÓN ═══════════════ */
+    .seccion { padding: 5.5rem 0; }
+    .seccion-cabecera { text-align: center; max-width: 640px; margin: 0 auto 3rem; }
+    .seccion-antetitulo {
+        display: block; font-size: .78rem; font-weight: 500; letter-spacing: .22em; text-transform: uppercase;
+        color: var(--primary); margin-bottom: .6rem;
+    }
+    .seccion-titulo { font-size: clamp(1.9rem, 3.6vw, 2.6rem); font-weight: 300; color: var(--primary-dark); line-height: 1.15; }
+    .seccion-titulo em { font-family: 'Montez', cursive; font-style: normal; color: var(--primary); font-size: 1.25em; }
+    .seccion-intro { color: #4d5f60; line-height: 1.75; margin-top: 1rem; }
+
+    /* ═══════════════ 3. TIPOS DE MASAJES ═══════════════ */
+    .masajes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; }
+    .masaje {
+        background: #fff; border-radius: 18px; overflow: hidden;
+        box-shadow: 0 4px 22px rgba(52,130,137,.1);
+        display: flex; flex-direction: column;
+        transition: transform .3s, box-shadow .3s;
+    }
+    .masaje:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(52,130,137,.2); }
+    .masaje-foto { aspect-ratio: 4 / 3; overflow: hidden; background: var(--selected-bg); }
+    .masaje-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+    .masaje:hover .masaje-foto img { transform: scale(1.06); }
+    .masaje-cuerpo { padding: 1.5rem 1.6rem 1.7rem; display: flex; flex-direction: column; flex: 1; }
+    .masaje-cuerpo h3 { font-size: 1.15rem; font-weight: 500; color: var(--primary-dark); margin-bottom: .55rem; }
+    .masaje-cuerpo p { color: #4d5f60; font-size: .92rem; line-height: 1.65; flex: 1; }
+    .masaje-pie { display: flex; align-items: center; justify-content: space-between; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--selected-bg); }
+    .masaje-precio { font-weight: 600; color: var(--primary-dark); }
+    .masaje-precio small { font-weight: 400; color: #586b6c; margin-left: .35rem; }
+    .enlace-flecha { color: var(--primary); font-weight: 500; text-decoration: none; display: inline-flex; gap: .35rem; align-items: center; font-size: .9rem; }
+    .enlace-flecha:hover { color: var(--primary-dark); }
+    .enlace-flecha i { transition: transform .2s; }
+    .enlace-flecha:hover i { transform: translateX(3px); }
+    .seccion-mas { text-align: center; margin-top: 2.5rem; }
+
+    /* ═══════════════ 4. AMA TU CUERPO ═══════════════ */
+    .cita-cuerpo {
+        background: #e6f1ef url('{{ asset('img/fondo_mandala_blanco_contraste.webp') }}') repeat center;
+        text-align: center; padding: 6rem 1.5rem;
+    }
+    .cita-cuerpo blockquote { max-width: 820px; margin: 0 auto; }
+    .cita-cuerpo blockquote p:first-child {
+        font-size: clamp(1.6rem, 3.4vw, 2.4rem); font-weight: 300; line-height: 1.3; color: var(--primary-dark);
+    }
+    .cita-cuerpo blockquote p:first-child em { font-family: 'Montez', cursive; font-style: normal; color: var(--primary); font-size: 1.2em; }
+    .cita-cuerpo .cita-texto { max-width: 640px; margin: 1.5rem auto 2rem; color: #3f5354; line-height: 1.8; }
+
+    /* ═══════════════ 5. BIENVENIDOS ═══════════════ */
+    .bienvenida { display: grid; grid-template-columns: 5fr 6fr; gap: 4rem; align-items: center; }
+    .bienvenida-foto { position: relative; }
+    .bienvenida-foto img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 200px 200px 18px 18px; display: block; }
+    .bienvenida-foto::before {
+        content: ''; position: absolute; inset: 1.25rem -1.25rem -1.25rem 1.25rem; z-index: -1;
+        border: 1px solid var(--terciario); border-radius: 200px 200px 18px 18px;
+    }
+    .bienvenida .seccion-cabecera { text-align: left; margin: 0 0 1.5rem; }
+    .datos-centro { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin: 2rem 0; }
+    .dato-centro { background: #fff; border-radius: 14px; padding: 1.25rem; box-shadow: 0 2px 14px rgba(52,130,137,.08); }
+    .dato-centro i { color: var(--primary); font-size: 1.4rem; }
+    .dato-centro h3 { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--primary-dark); margin: .5rem 0 .35rem; font-weight: 600; }
+    .dato-centro p { font-size: .9rem; color: #4d5f60; line-height: 1.6; }
+
+    /* ═══════════════ 5b. NIVELES DE FIDELIDAD ═══════════════ */
+    .fidelidad { border-top: 1px solid var(--selected-bg); }
+    .fidelidad .seccion-cabecera { margin-bottom: 3.5rem; }
+    .fidelidad-cliente { text-align: center; margin: -1.5rem 0 3rem; color: #3f5354; }
+    .fidelidad-cliente p + * { margin-top: .8rem; }
+    .fidelidad-acciones { display: flex; justify-content: center; flex-wrap: wrap; gap: .8rem; margin-top: 3.5rem; }
+
+    /* ═══════════════ 6. CURSOS: AVISO DE ADMISIÓN ═══════════════ */
+    .cursos { background: var(--primary-dark); color: #fff; position: relative; overflow: hidden; scroll-margin-top: 80px; }
+    .cursos::before {
+        content: ''; position: absolute; inset: 0; opacity: .07;
+        background: url('{{ asset('img/fondo_mandala_blanco.webp') }}') repeat center;
+    }
+    .cursos-grid { position: relative; display: grid; grid-template-columns: 6fr 5fr; gap: 4rem; align-items: center; }
+    .cursos .seccion-cabecera { text-align: left; margin: 0 0 1.25rem; }
+    .cursos .seccion-antetitulo { color: var(--secondary); }
+    .cursos .seccion-titulo { color: #fff; }
+    .cursos .seccion-titulo em { color: var(--secondary); }
+    .cursos .seccion-intro { color: rgba(255,255,255,.85); }
+    .aviso-admision { display: flex; gap: 1rem; align-items: flex-start; margin: 1.75rem 0; }
+    .aviso-admision > i {
+        flex-shrink: 0; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center;
+        border: 1px solid rgba(249,163,146,.7); color: var(--salmon); font-size: 1.15rem;
+    }
+    .aviso-admision strong { display: block; margin-bottom: .25rem; color: #fff; }
+    .aviso-admision p { color: rgba(255,255,255,.88); font-size: .93rem; line-height: 1.65; }
+    .pasos { list-style: none; counter-reset: paso; display: grid; gap: 1.1rem; margin: 2rem 0; }
+    .pasos li { counter-increment: paso; display: grid; grid-template-columns: 2.6rem 1fr; gap: 1rem; align-items: start; }
+    .pasos li::before {
+        content: counter(paso); width: 2.6rem; height: 2.6rem; border-radius: 50%;
+        display: grid; place-items: center; font-weight: 600;
+        border: 1px solid var(--secondary); color: var(--secondary);
+    }
+    .pasos strong { display: block; font-weight: 500; margin-bottom: .15rem; }
+    .pasos span { color: rgba(255,255,255,.8); font-size: .92rem; line-height: 1.6; }
+    .cursos-foto img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 18px; display: block; box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+
+    /* ═══════════════ 7. OPINIONES ═══════════════ */
+    .opiniones-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; }
+    .opinion {
+        background: #fff; border-radius: 18px; padding: 2rem 1.75rem 1.75rem; position: relative;
+        box-shadow: 0 4px 22px rgba(52,130,137,.09); display: flex; flex-direction: column;
+    }
+    .opinion::before {
+        content: '\201C'; position: absolute; top: .4rem; right: 1.25rem;
+        font-size: 5rem; line-height: 1; color: var(--selected-bg); font-family: Georgia, serif;
+    }
+    .estrellas { color: #b7791f; margin-bottom: .9rem; letter-spacing: .1em; }
+    .opinion blockquote { color: #3f5354; line-height: 1.75; flex: 1; position: relative; }
+    .opinion figcaption { display: flex; align-items: center; gap: .75rem; margin-top: 1.5rem; font-weight: 500; color: var(--primary-dark); }
+    .opinion-inicial { width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 600; }
+
+    /* ═══════════════ 8. REGALO Y DUDAS ═══════════════ */
+    .cierre-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; }
+    .cierre-tarjeta { border-radius: 18px; padding: 2.75rem 2.5rem; }
+    .cierre-tarjeta h2 { font-size: 1.8rem; font-weight: 300; margin: .4rem 0 .9rem; }
+    .cierre-tarjeta h2 em { font-family: 'Montez', cursive; font-style: normal; font-size: 1.3em; }
+    .cierre-tarjeta p { line-height: 1.75; margin-bottom: 1.5rem; }
+    .cierre-regalo { background: linear-gradient(135deg, #fde3dc 0%, #fbeee9 100%); color: var(--primary-dark); }
+    .cierre-regalo h2 em { color: #b0523e; }
+    .cierre-regalo .seccion-antetitulo { color: var(--primary-dark); }
+    .cierre-dudas { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #fff; }
+    .cierre-dudas .seccion-antetitulo { color: var(--secondary); }
+    .cierre-acciones { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .btn-claro { display: inline-flex; align-items: center; gap: .45rem; padding: .75rem 1.4rem; border-radius: 999px; background: #fff; color: var(--primary-dark); text-decoration: none; font-weight: 500; font-size: .9rem; }
+    .btn-claro:hover { background: var(--selected-bg); color: var(--primary-dark); }
+    .btn-borde-claro { display: inline-flex; align-items: center; gap: .45rem; padding: .75rem 1.4rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.7); color: #fff; text-decoration: none; font-size: .9rem; }
+    .btn-borde-claro:hover { background: rgba(255,255,255,.14); color: #fff; }
+    .btn-oscuro { display: inline-flex; align-items: center; gap: .45rem; padding: .75rem 1.4rem; border-radius: 999px; background: var(--primary-dark); color: #fff; text-decoration: none; font-weight: 500; font-size: .9rem; }
+    .btn-oscuro:hover { background: var(--primary); color: #fff; }
+
+    /* Aparición suave de las secciones al hacer scroll (solo con JS y sin «reducir movimiento») */
+    .js .aparece { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+    .js .aparece.visible { opacity: 1; transform: none; }
+
+    /* ═══════════════ RESPONSIVE ═══════════════ */
+    @media (max-width: 900px) {
+        .masajes-grid, .opiniones-grid { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
+        .bienvenida, .cursos-grid, .cierre-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+        .bienvenida-foto { max-width: 420px; margin: 0 auto; }
+        .cursos-foto { max-width: 380px; margin: 0 auto; order: -1; }
+        .accesos-grid { grid-template-columns: 1fr; }
+        .acceso + .acceso { border-left: 0; border-top: 1px solid var(--selected-bg); }
+    }
     @media (max-width: 768px) {
-        .hero { min-height: auto; padding: 3rem 1rem; }
-        .hero-logo { font-size: 3.4rem; }
-        .hero-slogan { font-size: 1rem; margin-bottom: 1.75rem; }
-        /* Las 3 tarjetas siguen en una fila, más compactas */
-        .hero-actions { gap: .6rem; }
-        .action-card { padding: 1rem .35rem; gap: .45rem; border-radius: 12px; }
-        .action-card i { font-size: 1.7rem; }
-        .action-card span { font-size: .72rem; letter-spacing: .03em; }
-        .features { padding: 2.5rem 0; }
-        .features-grid { gap: 1rem; }
-        .feature-item { padding: 1rem .5rem; }
-        .cta-section { padding: 3rem 1rem; }
-        .cta-section h2 { font-size: 2.1rem; }
+        .hero-slider { height: clamp(560px, 88vh, 720px); }
+        .slide::after { background: linear-gradient(0deg, rgba(18,52,55,.95) 0%, rgba(18,52,55,.75) 50%, rgba(18,52,55,.2) 100%); }
+        .slide-contenido { justify-content: flex-end; padding: 0 1rem 7.5rem; }
+        .slider-controles { padding: 0 1rem; bottom: 3.5rem; }
+        .slider-boton { width: 44px; height: 44px; }
+        .slider-contador { display: none; }
+        .seccion { padding: 3.75rem 0; }
+        .cita-cuerpo { padding: 4rem 1rem; }
+        .datos-centro { grid-template-columns: 1fr; }
+        .cierre-tarjeta { padding: 2rem 1.5rem; }
+    }
+
+    /* Quien pide «reducir movimiento» en su sistema: sin zoom, sin desplazamientos */
+    @media (prefers-reduced-motion: reduce) {
+        .slide, .slide img, .slide .slide-contenido > *, .masaje, .masaje-foto img, .js .aparece { transition: none !important; }
+        .slide.is-active img { transform: none; }
+        .js .aparece { opacity: 1; transform: none; }
+        .hero-slider.is-animando .slider-punto[aria-current="true"]::after { animation: none; }
     }
 </style>
 @endpush
 
 @section('content')
 
-<section class="hero">
-    <div class="hero-content">
-        <div class="hero-logo"><span class="logo-icono" aria-hidden="true"></span>YoguiFit</div>
-        <div class="hero-divider"></div>
-        <p class="hero-slogan">{{ __('Especialistas en terapia deportiva y masaje Thai Fusión') }}</p>
-        <div class="hero-actions">
-            <a href="{{ route('servicios') }}" class="action-card">
-                <i class="bi bi-grid-3x3-gap-fill"></i>
-                <span>{{ __('Servicios') }}</span>
+{{-- ═══════════════ 1. HERO CON SLIDER ═══════════════ --}}
+<section class="hero-slider" data-hero-slider
+         aria-roledescription="{{ __('carrusel') }}" aria-label="{{ __('Presentación de YoguiFit') }}">
+
+    {{-- Título principal de la página (uno solo, fuera del slider para que no se oculte al cambiar de diapositiva).
+         Es invisible en pantalla, pero los lectores de pantalla y los buscadores lo leen. --}}
+    <h1 class="sr-only">YoguiFit — {{ __('Especialistas en terapia deportiva y masaje Thai Fusión') }}</h1>
+
+    {{-- Las diapositivas. Sin JavaScript solo se ve la primera (ya trae .is-active). --}}
+    <div data-viva aria-live="off">
+        @foreach($diapositivas as $i => $d)
+        <div class="slide {{ $i === 0 ? 'is-active' : '' }}" data-slide
+             role="group" aria-roledescription="{{ __('diapositiva') }}"
+             aria-label="{{ __(':actual de :total', ['actual' => $i + 1, 'total' => count($diapositivas)]) }}"
+             @if($i > 0) aria-hidden="true" inert @endif
+             style="--foco: {{ $d['foco'] }}">
+            <img src="{{ asset($d['imagen']) }}" alt="{{ $d['alt'] }}"
+                 @if($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async">
+            <div class="slide-contenido">
+                <span class="slide-antetitulo">{{ $d['antetitulo'] }}</span>
+                <h2 class="slide-titulo">{{ $d['titulo'] }}</h2>
+                <p class="slide-texto">{{ $d['texto'] }}</p>
+                <div class="slide-acciones">
+                    <a href="{{ $d['enlace'] }}" class="btn-hero btn-hero-principal">
+                        {{ $d['boton'] }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    @if($i === 0)
+                    <a href="{{ route('acerca-de') }}" class="btn-hero btn-hero-secundario">{{ __('Conócenos') }}</a>
+                    @endif
+                </div>
+            </div>
+        </div>
+        @endforeach
+    </div>
+
+    {{-- Controles (los muestra el JavaScript) --}}
+    <div class="slider-controles">
+        <ul class="slider-puntos">
+            @foreach($diapositivas as $i => $d)
+            <li>
+                <button type="button" class="slider-punto" data-ir="{{ $i }}" @if($i === 0) aria-current="true" @endif
+                        aria-label="{{ __('Ir a la diapositiva :numero: :titulo', ['numero' => $i + 1, 'titulo' => $d['titulo']]) }}"></button>
+            </li>
+            @endforeach
+        </ul>
+        <div class="slider-botones">
+            <button type="button" class="slider-boton" data-pausa aria-pressed="false"
+                    data-texto-pausar="{{ __('Pausar el carrusel') }}" data-texto-reanudar="{{ __('Reanudar el carrusel') }}"
+                    aria-label="{{ __('Pausar el carrusel') }}"><i class="bi bi-pause-fill" aria-hidden="true"></i></button>
+            <button type="button" class="slider-boton" data-anterior aria-label="{{ __('Diapositiva anterior') }}"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" class="slider-boton" data-siguiente aria-label="{{ __('Diapositiva siguiente') }}"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+    </div>
+</section>
+
+{{-- ═══════════════ 2. ACCESOS RÁPIDOS ═══════════════ --}}
+<nav class="accesos" aria-label="{{ __('Accesos rápidos') }}">
+    <div class="container">
+        <div class="accesos-grid">
+            <a href="{{ route('servicios') }}" class="acceso">
+                <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                <span><strong>{{ __('Reservar servicio') }}</strong><small>{{ __('Elige día y hora al momento') }}</small></span>
             </a>
             @auth
-            <a href="{{ route('citas') }}" class="action-card">
-                <i class="bi bi-clock-history"></i>
-                <span>{{ __('Mis citas') }}</span>
+            <a href="{{ route('citas') }}" class="acceso">
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                <span><strong>{{ __('Mis citas') }}</strong><small>{{ __('Consulta, cambia o paga tus citas') }}</small></span>
             </a>
             @else
-            <a href="{{ route('login') }}" class="action-card">
-                <i class="bi bi-person-circle"></i>
-                <span>{{ __('Ver mis citas') }}</span>
+            <a href="{{ route('login') }}" class="acceso">
+                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                <span><strong>{{ __('Ver mis citas') }}</strong><small>{{ __('Inicia sesión con tu cuenta') }}</small></span>
             </a>
             @endauth
-        </div>
-        <div class="hero-reservar">
-            <a href="{{ route('servicios') }}" class="btn-reservar-hero">
-                <i class="bi bi-calendar-check"></i> {{ __('Reservar servicio') }}
+            <a href="{{ route('niveles') }}" class="acceso">
+                <i class="bi bi-award" aria-hidden="true"></i>
+                <span><strong>{{ __('Niveles de fidelidad') }}</strong><small>{{ __('Hasta un 20 % de descuento') }}</small></span>
             </a>
+        </div>
+    </div>
+</nav>
+
+{{-- ═══════════════ 3. TIPOS DE MASAJES ═══════════════ --}}
+{{-- Con la marca de agua del logotipo pegada a la izquierda (.con-marca-agua, en el layout) --}}
+<section class="seccion con-marca-agua" aria-labelledby="titulo-masajes">
+    <div class="container">
+        <header class="seccion-cabecera aparece">
+            <span class="seccion-antetitulo">{{ __('Especialistas en terapia deportiva y masaje Thai Fusión') }}</span>
+            <h2 class="seccion-titulo" id="titulo-masajes">{!! __('Tipos de <em>masajes</em>') !!}</h2>
+            <p class="seccion-intro">{{ __('Elige el tipo de masaje que más se ajuste a tus necesidades. Estos son los servicios que ofrecemos:') }}</p>
+        </header>
+
+        <div class="masajes-grid">
+            @foreach($masajes as $masaje)
+            <article class="masaje aparece">
+                <div class="masaje-foto">
+                    @if($masaje->imagen_url)
+                        <img src="{{ $masaje->imagen_url }}" alt="" loading="lazy" decoding="async">
+                    @endif
+                </div>
+                <div class="masaje-cuerpo">
+                    <h3>{{ $masaje->t('titulo') }}</h3>
+                    <p>{{ Str::limit($masaje->t('descripcion'), 140) }}</p>
+                    <div class="masaje-pie">
+                        <span class="masaje-precio">{{ $masaje->t('precio') }}<small>· {{ $masaje->t('duracion') }}</small></span>
+                        <a href="{{ route('reservar', $masaje) }}" class="enlace-flecha">
+                            {{ __('Reservar') }}<span class="sr-only"> {{ $masaje->t('titulo') }}</span> <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+            </article>
+            @endforeach
+        </div>
+
+        <div class="seccion-mas">
+            <a href="{{ route('servicios', ['tipo' => 'masajes']) }}" class="btn-outline-yf">{{ __('Ver todos los masajes y precios') }}</a>
         </div>
     </div>
 </section>
 
-<section class="features">
-    <div class="container">
-        <div class="features-grid">
-            <div class="feature-item">
-                <i class="bi bi-award"></i>
-                <h3>{{ __('Terapeutas certificados') }}</h3>
-                <p>{{ __('Profesionales con formación especializada en masaje Thai y terapia deportiva.') }}</p>
+{{-- ═══════════════ 4. AMA TU CUERPO ═══════════════ --}}
+<section class="cita-cuerpo" aria-label="{{ __('Beneficios del masaje') }}">
+    <blockquote class="aparece">
+        <p>{!! __('Ama tu cuerpo, porque es el <em>lugar</em> que vas a vivir toda tu vida.') !!}</p>
+        <p class="cita-texto">{{ __('Los beneficios de un buen masaje son muchos. No se trata solo de relajación, de liberar el estrés y de apaciguar el dolor: el masaje también estimula el sistema inmunológico y hace que nuestro organismo sea más sano y fuerte.') }}</p>
+        <a href="{{ route('servicios') }}" class="btn-primary-yf">{{ __('Reserva tu cita') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </blockquote>
+</section>
+
+{{-- ═══════════════ 5. BIENVENIDOS A YOGUIFIT ═══════════════ --}}
+<section class="seccion" aria-labelledby="titulo-bienvenida">
+    <div class="container bienvenida">
+        <div class="bienvenida-foto aparece">
+            <img src="{{ asset('img/aceite_manos.webp') }}" alt="{{ __('Manos de la terapeuta vertiendo aceite de masaje sobre la palma') }}" loading="lazy" decoding="async">
+        </div>
+        <div class="aparece">
+            <header class="seccion-cabecera">
+                <span class="seccion-antetitulo">{{ __('Bienvenidos a YoguiFit') }}</span>
+                <h2 class="seccion-titulo" id="titulo-bienvenida">{!! __('Siente la <em>magia</em>') !!}</h2>
+                <p class="seccion-intro">{{ __('Un espacio tranquilo en Almayate (Vélez-Málaga) donde unimos la terapia deportiva y el masaje tailandés para cuidar de tu cuerpo y de tu mente.') }}</p>
+            </header>
+            <div class="datos-centro">
+                <div class="dato-centro">
+                    <i class="bi bi-calendar-heart" aria-hidden="true"></i>
+                    <h3>{{ __('Horario flexible') }}</h3>
+                    <p>{{ __('Reserva online el día y la hora que mejor te vengan.') }}</p>
+                </div>
+                <div class="dato-centro">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    <h3>{{ __('Indicaciones') }}</h3>
+                    <p>{{ __('Aconsejamos reservar con varios días de antelación para tener más horas disponibles.') }}</p>
+                </div>
             </div>
-            <div class="feature-item">
-                <i class="bi bi-heart-pulse"></i>
-                <h3>{{ __('Bienestar integral') }}</h3>
-                <p>{{ __('Combinamos técnicas orientales y occidentales para un tratamiento completo.') }}</p>
-            </div>
-            <div class="feature-item">
-                <i class="bi bi-stars"></i>
-                <h3>{{ __('Yoga terapéutico') }}</h3>
-                <p>{{ __('Clases adaptadas a todos los niveles para mejorar tu salud y equilibrio.') }}</p>
-            </div>
-            <div class="feature-item">
-                <i class="bi bi-mortarboard"></i>
-                <h3>{{ __('Formación profesional') }}</h3>
-                <p>{{ __('Cursos y talleres para quienes desean aprender y crecer en el sector.') }}</p>
-            </div>
+            <a href="{{ route('acerca-de') }}" class="enlace-flecha">{{ __('Conoce nuestra historia') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>
     </div>
 </section>
 
-<section class="cta-section">
+{{-- ═══════════════ 5b. NIVELES DE FIDELIDAD ═══════════════
+     Descuento permanente por sesiones reservadas (User::NIVELES). Si hay sesión, se marca su nivel. --}}
+<section class="seccion fidelidad" aria-labelledby="titulo-fidelidad">
     <div class="container">
-        <h2>{{ __('¿Listo para empezar?') }}</h2>
-        <p>{{ __('Reserva tu primera sesión y descubre cómo podemos ayudarte.') }}</p>
-        <div class="cta-actions">
-            <a href="{{ route('servicios') }}" class="btn-salmon">
-                <i class="bi bi-calendar-plus"></i> {{ __('Reservar ahora') }}
+        <header class="seccion-cabecera aparece">
+            <span class="seccion-antetitulo">{{ __('Niveles de fidelidad') }}</span>
+            <h2 class="seccion-titulo" id="titulo-fidelidad">{!! __('Cuanto más vienes, <em>menos pagas</em>') !!}</h2>
+            <p class="seccion-intro">{{ __('Cada sesión que reservas suma. Al superar 10, 20 o 30 sesiones subes de nivel y consigues un descuento en todas tus reservas siguientes, sin hacer nada más.') }}</p>
+        </header>
+
+        @auth
+        <div class="fidelidad-cliente aparece">
+            <p>{{ __('Has reservado :numero sesiones.', ['numero' => $sesiones]) }}</p>
+            @if($siguiente)
+                @include('partials.letrero-nivel', ['siguiente' => $siguiente])
+            @endif
+        </div>
+        @endauth
+
+        <div class="aparece">
+            @include('partials.escala-niveles', ['nivelActual' => $nivel['clave'] ?? null])
+        </div>
+
+        <div class="fidelidad-acciones aparece">
+            <a href="{{ route('niveles') }}" class="btn-outline-yf">{{ __('Cómo funcionan los niveles') }}</a>
+            <a href="{{ route('servicios') }}" class="btn-primary-yf">{{ __('Reserva tu cita') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+    </div>
+</section>
+
+{{-- ═══════════════ 6. CURSOS: CÓMO SE CONTRATAN ═══════════════
+     Nota aclaratoria: un curso no se reserva al momento. El cliente envía una solicitud,
+     el curso solo se imparte si se llega al grupo mínimo de alumnos y la administradora
+     admite a cada alumno. Solo entonces se paga (botón «Pagar» en Mis citas).
+     El mismo aviso aparece en la página de reserva de un curso (reservar/_aviso-cursos). --}}
+<section class="seccion cursos" id="cursos" aria-labelledby="titulo-cursos">
+    <div class="container cursos-grid">
+        <div class="aparece">
+            <header class="seccion-cabecera">
+                <span class="seccion-antetitulo">{{ __('Formaciones') }}</span>
+                <h2 class="seccion-titulo" id="titulo-cursos">{!! __('¿Cómo se <em>contratan</em> los cursos?') !!}</h2>
+                <p class="seccion-intro">{{ __('Cursos y talleres para quienes desean aprender y crecer en el sector. Se imparten en grupo, por eso funcionan de una forma distinta a los masajes y las clases de yoga.') }}</p>
+            </header>
+
+            @include('reservar._aviso-cursos', ['oscuro' => true])
+
+            <ol class="pasos">
+                <li><div><strong>{{ __('Envías tu solicitud') }}</strong><span>{{ __('Eliges el curso y nos dejas tus datos. Todavía no pagas nada.') }}</span></div></li>
+                <li><div><strong>{{ __('Completamos el grupo') }}</strong><span>{{ __('El curso se confirma cuando se apunta el número mínimo de alumnos.') }}</span></div></li>
+                <li><div><strong>{{ __('Te admitimos y pagas') }}</strong><span>{{ __('La administradora acepta tu plaza, te avisamos y pagas desde «Mis citas».') }}</span></div></li>
+            </ol>
+
+            <a href="{{ route('servicios', ['tipo' => 'cursos']) }}" class="btn-hero btn-hero-principal">
+                {{ $hayCursos ? __('Ver cursos disponibles') : __('Ver formaciones') }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
             </a>
-            <a href="{{ route('servicios') }}" class="btn-outline-yf" style="border-color:#fff;color:#fff">
-                <i class="bi bi-eye"></i> {{ __('Ver servicios') }}
-            </a>
+        </div>
+        <div class="cursos-foto aparece">
+            <img src="{{ asset('img/home/formacion.webp') }}" alt="{{ __('Alumna practicando una técnica de masaje Thai sobre una camilla durante una formación') }}" loading="lazy" decoding="async">
+        </div>
+    </div>
+</section>
+
+{{-- ═══════════════ 7. OPINIONES DE CLIENTES ═══════════════
+     Opiniones publicadas en la web real del centro; se dejan en su idioma original (atributo lang).
+     Los títulos con <em> llevan el énfasis dentro de la propia traducción (son textos nuestros de lang/*.json, no del usuario). --}}
+@php
+    $opiniones = [
+        ['nombre' => 'Susana C.', 'lang' => 'es', 'texto' => 'Masaje de 10, he repetido y lo he recomendado varias veces. Gran profesional, muy amable y precios muy buenos. Muy recomendable.'],
+        ['nombre' => 'José Luis A.', 'lang' => 'es', 'texto' => '¡Masaje thai 5 estrellas! Profesional, atenta… exactamente lo que necesitaba. Los dolores corporales que tenía han desaparecido. ¡Repetiré seguro! ¡Gracias!'],
+        ['nombre' => 'Nadia L.', 'lang' => 'en', 'texto' => 'Without any doubt this is the best place for body and soul, with the most beautiful woman who takes care of you.'],
+    ];
+@endphp
+<section class="seccion" aria-labelledby="titulo-opiniones" style="background:#fff">
+    <div class="container">
+        <header class="seccion-cabecera aparece">
+            <span class="seccion-antetitulo">{{ __('Bienestar') }}</span>
+            <h2 class="seccion-titulo" id="titulo-opiniones">{!! __('Opiniones de nuestros <em>clientes</em>') !!}</h2>
+        </header>
+        <div class="opiniones-grid">
+            @foreach($opiniones as $o)
+            <figure class="opinion aparece">
+                <div class="estrellas" role="img" aria-label="{{ __('5 de 5 estrellas') }}">
+                    @for($e = 0; $e < 5; $e++)<i class="bi bi-star-fill" aria-hidden="true"></i>@endfor
+                </div>
+                <blockquote lang="{{ $o['lang'] }}"><p>{{ $o['texto'] }}</p></blockquote>
+                <figcaption><span class="opinion-inicial" aria-hidden="true">{{ Str::substr($o['nombre'], 0, 1) }}</span>{{ $o['nombre'] }}</figcaption>
+            </figure>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+{{-- ═══════════════ 8. HAZ UN REGALO · ¿ALGUNA DUDA? ═══════════════ --}}
+@php
+    $telefono = \App\Models\Ajuste::valor('centro_telefono');
+    $whatsapp = preg_replace('/\D/', '', $telefono);
+    $email = \App\Models\Ajuste::valor('centro_email');
+@endphp
+<section class="seccion" aria-label="{{ __('Regalos y contacto') }}">
+    <div class="container cierre-grid">
+        <div class="cierre-tarjeta cierre-regalo aparece">
+            <span class="seccion-antetitulo">{{ __('Tarjetas regalo disponibles') }}</span>
+            <h2>{!! __('Haz un <em>regalo</em>') !!}</h2>
+            <p>{{ __('Sorprende a quien quieras con una experiencia que no podrá olvidar. Un verdadero placer para el cuerpo y los sentidos. Regala bienestar, regala YoguiFit.') }}</p>
+            <a href="{{ route('contacto') }}" class="btn-oscuro"><i class="bi bi-gift" aria-hidden="true"></i> {{ __('Regala bienestar') }}</a>
+        </div>
+        <div class="cierre-tarjeta cierre-dudas aparece">
+            <span class="seccion-antetitulo">{{ __('Contacto') }}</span>
+            <h2>{!! __('¿Alguna <em>duda</em>?') !!}</h2>
+            <p>{{ __('Escríbenos por WhatsApp o por correo y te respondemos lo antes posible.') }}</p>
+            <div class="cierre-acciones">
+                <a href="https://wa.me/{{ $whatsapp }}" class="btn-claro" target="_blank" rel="noopener">
+                    <i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp<span class="sr-only"> ({{ __('se abre en una pestaña nueva') }})</span>
+                </a>
+                <a href="mailto:{{ $email }}" class="btn-borde-claro"><i class="bi bi-envelope" aria-hidden="true"></i> {{ $email }}</a>
+            </div>
         </div>
     </div>
 </section>
 
 @endsection
+
+@push('scripts')
+    {{-- Slider del hero: resources/js/hero-slider.js (compilado por Vite, sin librerías) --}}
+    @vite('resources/js/hero-slider.js')
+    <script>
+        // Aparición suave de las secciones al entrar en pantalla (IntersectionObserver, nativo del navegador)
+        (function () {
+            if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            document.documentElement.classList.add('js');
+            const observador = new IntersectionObserver(entradas => entradas.forEach(e => {
+                if (e.isIntersecting) { e.target.classList.add('visible'); observador.unobserve(e.target); }
+            }), { rootMargin: '0px 0px -10% 0px' });
+            document.querySelectorAll('.aparece').forEach(el => observador.observe(el));
+        })();
+    </script>
+@endpush

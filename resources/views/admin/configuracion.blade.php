@@ -11,12 +11,12 @@
     .pestanas a:hover { color: var(--primary); }
     .pestanas a.activa { color: var(--primary-dark); font-weight: 600; border-bottom-color: var(--primary); }
 
-    .version-item { border-left: 3px solid var(--selected-bg); padding: .25rem 0 .9rem 1.1rem; position: relative; }
+    /* Línea de tiempo: una línea fina (1 px) con un punto por versión */
+    .version-item { border-left: 1px solid var(--selected-bg); padding: .25rem 0 .9rem 1.25rem; position: relative; }
     .version-item::before {
-        content: ''; position: absolute; left: -7px; top: .45rem; width: 11px; height: 11px;
+        content: ''; position: absolute; left: -6px; top: .45rem; width: 11px; height: 11px;
         border-radius: 50%; background: var(--terciario);
     }
-    .version-item.actual { border-left-color: var(--primary); }
     .version-item.actual::before { background: var(--salmon); }
     .version-cabecera { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .35rem; }
     .version-numero { font-weight: 600; color: var(--primary-dark); font-size: 1.05rem; }
@@ -29,7 +29,7 @@
     .casillas input { accent-color: var(--primary); width: 1rem; height: 1rem; }
     .tabla-horario input[type=time] {
         padding: .4rem .5rem; border: 2px solid var(--selected-bg); border-radius: 8px;
-        font-family: 'Geologica', sans-serif; font-size: .88rem; color: #333;
+        font-family: 'Raleway', sans-serif; font-size: .88rem; color: #333;
     }
     .tabla-horario input[type=time]:focus { border-color: var(--primary); outline: none; }
         .rejilla-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0 1rem; }

@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-BYXLlKOp.css",
+    "file": "assets/app-DzfG9DUj.css",
     "name": "app",
     "names": [
       "app.css"
@@ -12,6 +12,12 @@
     "file": "assets/app-5iy6r8bp.js",
     "name": "app",
     "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/hero-slider.js": {
+    "file": "assets/hero-slider-3Anwxj2S.js",
+    "name": "hero-slider",
+    "src": "resources/js/hero-slider.js",
     "isEntry": true
   }
 }

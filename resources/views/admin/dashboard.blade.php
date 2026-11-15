@@ -46,7 +46,7 @@
     /* Pestañas */
     .pestanas { position: relative; display: flex; gap: .25rem; overflow-x: auto; margin-bottom: 1.25rem; border-bottom: 2px solid var(--selected-bg); scrollbar-width: none; }
     .pestanas button {
-        background: none; border: 0; padding: .65rem 1rem; font-family: 'Geologica', sans-serif; font-size: .92rem; color: var(--texto-suave);
+        background: none; border: 0; padding: .65rem 1rem; font-family: 'Raleway', sans-serif; font-size: .92rem; color: var(--texto-suave);
         cursor: pointer; display: inline-flex; gap: .4rem; align-items: center; white-space: nowrap;
     }
     .pestanas button[aria-selected=true] { color: var(--primary-dark); font-weight: 600; }

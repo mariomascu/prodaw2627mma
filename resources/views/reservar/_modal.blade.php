@@ -34,7 +34,7 @@
     .cal-rejilla { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; }
     .cal-dia-semana { text-align: center; font-size: .72rem; color: #999; text-transform: uppercase; padding-bottom: .2rem; }
     .cal-dia {
-        height: 2.6rem; border: none; border-radius: 8px; font-family: 'Geologica', sans-serif; font-size: .9rem;
+        height: 2.6rem; border: none; border-radius: 8px; font-family: 'Raleway', sans-serif; font-size: .9rem;
         background: transparent; color: #c5cfcf; cursor: default;
     }
     .cal-dia.disponible { background: var(--selected-bg); color: var(--primary-dark); cursor: pointer; font-weight: 500; }
@@ -45,7 +45,7 @@
     .cal-horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: .4rem; }
     .cal-hora {
         padding: .5rem 0; border: 2px solid var(--selected-bg); border-radius: 8px; background: #fff;
-        font-family: 'Geologica', sans-serif; font-size: .9rem; color: var(--primary-dark); cursor: pointer;
+        font-family: 'Raleway', sans-serif; font-size: .9rem; color: var(--primary-dark); cursor: pointer;
     }
     .cal-hora:hover { border-color: var(--primary); }
     .cal-hora.elegida { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -57,7 +57,7 @@
     .modal-reserva .form-group label { display: block; font-size: .85rem; font-weight: 500; margin-bottom: .3rem; }
     .modal-reserva .form-group input, .modal-reserva .form-group textarea {
         width: 100%; padding: .6rem .9rem; border: 2px solid var(--selected-bg); border-radius: 10px;
-        font-family: 'Geologica', sans-serif; font-size: .92rem; outline: none;
+        font-family: 'Raleway', sans-serif; font-size: .92rem; outline: none;
     }
     .modal-reserva .form-group input:focus, .modal-reserva .form-group textarea:focus { border-color: var(--primary); }
     .modal-pie { display: flex; gap: .75rem; justify-content: flex-end; margin-top: 1.25rem; flex-wrap: wrap; }
