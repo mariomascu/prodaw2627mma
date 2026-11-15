@@ -132,6 +132,22 @@ class VersionSeeder extends Seeder
                 'Tarjetas de servicio con el precio más grande y el botón «Lo quiero» en verde y de todo el ancho.',
                 'El botón del menú muestra solo las tres líneas.',
             ]],
+            ['0.0.24', '2026-11-15', [
+                'Portada nueva inspirada en yoguifit.com, con un slider de fotos en la cabecera (pausa, flechas, puntos, teclado y deslizar en el móvil) y secciones de masajes, bienvenida, niveles, cursos, opiniones y regalos.',
+                'Los cursos avisan de que solo se imparten con un grupo mínimo de alumnos y de que cada plaza la admite la administradora.',
+                'Menú transparente al empezar que se vuelve translúcido, con efecto cristal, al bajar; logotipo más grande y contenido de un ancho máximo de 1300 px.',
+                'Pie de página nuevo con el logotipo, los datos de contacto y los enlaces; debajo, el copyright y los idiomas.',
+                'Cabeceras con foto en Servicios, Contacto, Mis citas y Niveles; los títulos van en mayúsculas, a la izquierda y con un separador.',
+                'Fuente Raleway en toda la web, también en los correos y en el panel.',
+                '«Acerca de» rediseñada con la foto de Vanessa y la cita a toda pantalla.',
+                'Niveles de fidelidad con una escala de progreso, también en la portada.',
+                'Formulario de contacto que envía el mensaje por correo al centro.',
+                'Contacto, Dónde estamos y las páginas legales sin tarjetas blancas; se corrige el error que impedía ver el aviso legal y la política de privacidad.',
+                'Protección de datos: aceptación de la política al registrarse, descarga de todos los datos desde «Mi perfil», baja también para las cuentas de Google y política de privacidad completa.',
+                'Seguridad: cabeceras HTTP de protección y cookie de sesión solo por HTTPS.',
+                'Accesibilidad: enlace para saltar al contenido, foco visible, más contraste, menú lateral usable con el teclado y respeto a la opción de reducir movimiento.',
+                'Imágenes en WebP y sin duplicados: más calidad y menos peso.',
+            ]],
         ];
 
         foreach ($versiones as [$numero, $fecha, $cambios]) {
