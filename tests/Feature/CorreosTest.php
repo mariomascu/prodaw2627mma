@@ -52,7 +52,7 @@ class CorreosTest extends TestCase
     public function test_al_registrarse_recibe_la_bienvenida(): void
     {
         $this->post('/register', [
-            'name' => 'Ana', 'email' => 'ana@example.com', 'password' => 'password', 'password_confirmation' => 'password',
+            'name' => 'Ana', 'email' => 'ana@example.com', 'password' => 'password', 'password_confirmation' => 'password', 'privacidad' => '1',
         ]);
 
         Mail::assertSent(BienvenidaMail::class, fn ($mail) => $mail->hasTo('ana@example.com'));

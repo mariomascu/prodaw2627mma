@@ -29,6 +29,16 @@
             <input type="password" id="password_confirmation" name="password_confirmation"
                    placeholder="{{ __('Repite la contraseña') }}" required>
         </div>
+        {{-- RGPD: consentimiento expreso. La casilla NO viene marcada y es obligatoria (validación en RegisteredUserController) --}}
+        <div class="checkbox-group" style="align-items:flex-start">
+            <input type="checkbox" id="privacidad" name="privacidad" value="1" required @checked(old('privacidad')) style="margin-top:.2rem">
+            <label for="privacidad" style="font-size:.84rem;line-height:1.5">
+                {!! __('He leído y acepto la :enlace. Consiento que YoguiFit trate los datos que indique sobre mi salud (lesiones o molestias) solo para preparar mis sesiones.', [
+                    'enlace' => '<a href="' . route('politica-privacidad') . '" target="_blank" rel="noopener">' . e(__('política de privacidad')) . '</a>',
+                ]) !!}
+            </label>
+        </div>
+
         <button type="submit" class="btn-auth">
             <i class="bi bi-person-check"></i> {{ __('Registrarse') }}
         </button>

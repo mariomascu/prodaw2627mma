@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ContactoController;
 use App\Http\Controllers\ServicioController;
 use App\Http\Controllers\CuestionarioController;
 use App\Http\Controllers\CitaController;
@@ -66,13 +67,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    // RGPD: descargar todos mis datos (acceso y portabilidad)
+    Route::get('/profile/mis-datos', [ProfileController::class, 'exportarDatos'])->name('profile.datos');
 });
 
 // Niveles de fidelidad (Bronze, Silver y Gold)
 Route::get('/niveles', [HomeController::class, 'niveles'])->name('niveles');
 
 // Páginas informativas
-Route::get('/contacto', [HomeController::class, 'contacto'])->name('contacto');
+// Contacto: página con formulario. Máximo 5 envíos por minuto (antispam)
+Route::get('/contacto', [ContactoController::class, 'index'])->name('contacto');
+Route::post('/contacto', [ContactoController::class, 'enviar'])->name('contacto.enviar')->middleware('throttle:5,1');
 Route::get('/donde-estamos', [HomeController::class, 'dondeEstamos'])->name('donde-estamos');
 Route::get('/acerca-de', [HomeController::class, 'acercaDe'])->name('acerca-de');
 Route::get('/aviso-legal', [HomeController::class, 'avisoLegal'])->name('aviso-legal');

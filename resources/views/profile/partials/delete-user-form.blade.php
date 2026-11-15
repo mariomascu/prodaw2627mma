@@ -27,6 +27,17 @@
                 {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
             </p>
 
+            @if($user->google_id)
+            {{-- Cuenta creada con Google: puede que no tenga contraseña, así que confirma con su correo --}}
+            <div class="mt-6">
+                <x-input-label for="email_confirmacion" value="{{ __('Escribe tu correo electrónico para confirmar') }}" />
+                <x-text-input id="email_confirmacion" name="email_confirmacion" type="email" class="mt-1 block w-3/4"
+                              placeholder="{{ $user->email }}" autocomplete="off" />
+                <x-input-error :messages="$errors->userDeletion->get('email_confirmacion')" class="mt-2" />
+                <p class="mt-2 text-sm text-gray-600">{{ __('Si tienes contraseña, también puedes escribirla abajo.') }}</p>
+            </div>
+            @endif
+
             <div class="mt-6">
                 <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
 

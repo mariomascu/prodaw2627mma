@@ -1,4 +1,3 @@
-@include('info.textos._datos')
 <h2>Allgemeine Informationen</h2>
 <p>Dieses Impressum regelt den Zugang zu sowie den Kauf der Dienstleistungen und Informationen, die auf der Website www.yoguifit.com (die „Website“) angeboten oder vertrieben werden.</p>
 

@@ -99,6 +99,6 @@ class ReservaController extends Controller
         ]);
 
         return redirect()->route('citas')
-            ->with('success', __('Hemos recibido tu solicitud para «:titulo». Te contactaremos para confirmar la cita.', ['titulo' => $servicio->t('titulo')]));
+            ->with('success', __('Hemos recibido tu solicitud para «:titulo». Tu plaza queda pendiente hasta completar el grupo mínimo y ser admitida; te avisaremos para pagarla.', ['titulo' => $servicio->t('titulo')]));
     }
 }

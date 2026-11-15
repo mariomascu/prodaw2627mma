@@ -53,7 +53,7 @@ class ReservaTest extends TestCase
         $this->get(route('reservar', $servicio));
         $this->post('/register', [
             'name' => 'Ana', 'email' => 'ana@example.com',
-            'password' => 'password', 'password_confirmation' => 'password',
+            'password' => 'password', 'password_confirmation' => 'password', 'privacidad' => '1',
         ])->assertRedirect(route('cuestionario'));
 
         // Sin elegir las opciones no se puede terminar

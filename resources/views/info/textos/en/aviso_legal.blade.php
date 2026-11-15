@@ -1,4 +1,3 @@
-@include('info.textos._datos')
 <h2>General information</h2>
 <p>This legal notice governs access to, and the purchase of, the services and information contained in or sold through the website www.yoguifit.com (the “Website”).</p>
 

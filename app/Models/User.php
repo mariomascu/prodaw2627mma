@@ -12,7 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
 
-#[Fillable(['name', 'username', 'email', 'telefono', 'password', 'sexo', 'objetivo', 'frecuencia', 'perfil_completado_at', 'idioma', 'google_id'])]
+#[Fillable(['name', 'username', 'email', 'telefono', 'password', 'sexo', 'objetivo', 'frecuencia', 'perfil_completado_at', 'privacidad_aceptada_at', 'idioma', 'google_id'])]
 #[Hidden(['password', 'remember_token', 'google_id'])]
 class User extends Authenticatable implements HasLocalePreference
 {
@@ -71,6 +71,7 @@ class User extends Authenticatable implements HasLocalePreference
         return [
             'email_verified_at' => 'datetime',
             'perfil_completado_at' => 'datetime',
+            'privacidad_aceptada_at' => 'datetime',
             'is_admin' => 'boolean',
             'password' => 'hashed',
         ];
@@ -163,8 +164,69 @@ class User extends Authenticatable implements HasLocalePreference
                 'notas' => null,
             ]);
 
+            // Tampoco quedan sesiones abiertas en otros dispositivos (guardan IP y navegador)
+            // ni enlaces de «recuperar contraseña» con su correo.
+            DB::table('sessions')->where('user_id', $this->id)->delete();
+            DB::table('password_reset_tokens')->where('email', $this->email)->delete();
+
             $this->delete();
         });
+    }
+
+    /**
+     * RGPD, derechos de acceso (art. 15) y portabilidad (art. 20): todos los datos personales
+     * del cliente en un formato estructurado y legible por máquina (se descarga como JSON
+     * desde «Mi perfil»). No incluye la contraseña (cifrada) ni identificadores internos de Google.
+     */
+    public function exportarDatos(): array
+    {
+        $this->loadMissing(['citas.servicio', 'bonos.servicio']);
+
+        return [
+            'exportado_el' => now()->toIso8601String(),
+            'responsable'  => Ajuste::valor('centro_nombre') . ' · ' . Ajuste::valor('centro_email'),
+            'cuenta' => [
+                'nombre'                 => $this->name,
+                'usuario'                => $this->username,
+                'email'                  => $this->email,
+                'email_verificado_el'    => $this->email_verified_at?->toIso8601String(),
+                'telefono'               => $this->telefono,
+                'idioma'                 => $this->idioma,
+                'cuenta_de_google'       => $this->google_id !== null,
+                'privacidad_aceptada_el' => $this->privacidad_aceptada_at?->toIso8601String(),
+                'creada_el'              => $this->created_at?->toIso8601String(),
+            ],
+            'cuestionario' => [
+                'sexo'       => $this->sexo,
+                'objetivo'   => $this->objetivo,
+                'frecuencia' => $this->frecuencia,
+                'respondido_el' => $this->perfil_completado_at?->toIso8601String(),
+            ],
+            'citas' => $this->citas->map(fn (Cita $c) => [
+                'servicio'     => $c->servicio?->titulo,
+                'inicio'       => $c->inicio?->toIso8601String(),
+                'fin'          => $c->fin?->toIso8601String(),
+                'estado'       => $c->estado,
+                'precio_final' => $c->precio_final,
+                'telefono'     => $c->telefono,
+                'notas'        => $c->notas,
+                'realizada_el' => $c->validada_at?->toIso8601String(),
+                'solicitada_el' => $c->created_at?->toIso8601String(),
+            ])->values()->all(),
+            'bonos' => $this->bonos->map(fn (Bono $b) => [
+                'servicio' => $b->servicio?->titulo,
+                'sesiones_totales' => $b->sesiones_totales,
+                'estado'   => $b->estado,
+                'creado_el' => $b->created_at?->toIso8601String(),
+            ])->values()->all(),
+            'pagos' => Pago::where('user_id', $this->id)->orderBy('id')->get()->map(fn (Pago $p) => [
+                'concepto' => $p->concepto,
+                'importe'  => $p->importeTexto(),
+                'estado'   => $p->estado,
+                'pagado_el' => $p->pagado_at?->toIso8601String(),
+                'reembolsado_el' => $p->reembolsado_at?->toIso8601String(),
+            ])->values()->all(),
+        ];
     }
 
     /** Idioma en el que se le envían los correos (el que eligió en la web). */

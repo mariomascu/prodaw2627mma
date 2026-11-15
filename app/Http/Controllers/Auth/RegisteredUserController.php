@@ -35,6 +35,10 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            // RGPD: casilla obligatoria «He leído y acepto la política de privacidad» (no puede venir marcada)
+            'privacidad' => ['accepted'],
+        ], [
+            'privacidad.accepted' => __('Para crear la cuenta debes aceptar la política de privacidad.'),
         ]);
 
         $user = User::create([
@@ -42,6 +46,7 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'idioma' => app()->getLocale(),   // los correos le llegarán en el idioma con el que se registró
+            'privacidad_aceptada_at' => now(), // prueba del consentimiento (RGPD art. 7.1)
         ]);
 
         event(new Registered($user));

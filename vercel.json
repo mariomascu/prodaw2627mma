@@ -17,6 +17,7 @@
     ],
     "env": {
         "APP_DEBUG": "false",
+        "SESSION_SECURE_COOKIE": "true",
         "LOG_CHANNEL": "stderr",
         "LOG_STDERR_FORMATTER": "Monolog\\Formatter\\LineFormatter",
         "VIEW_COMPILED_PATH": "/tmp/views",

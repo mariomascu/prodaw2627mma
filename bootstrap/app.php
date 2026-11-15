@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Idioma de cada página (selector de idioma)
         $middleware->web(append: [
             \App\Http\Middleware\EstablecerIdioma::class,
+            // Cabeceras de seguridad (clickjacking, referrer, cámara solo para el lector de QR…)
+            \App\Http\Middleware\CabecerasSeguridad::class,
         ]);
 
         // El webhook de Stripe no puede enviar el token CSRF (no es un formulario de la web);

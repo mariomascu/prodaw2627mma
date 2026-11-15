@@ -1,4 +1,3 @@
-@include('info.textos._datos')
 <h2>Información general</h2>
 <p>Este aviso legal regula el acceso, así como la compra de los servicios e información contenida o comercializada en el sitio web www.yoguifit.com (el «Sitio Web»).</p>
 

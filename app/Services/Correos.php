@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Mail\BienvenidaMail;
+use App\Mail\ContactoMail;
 use App\Mail\ReservaConfirmadaMail;
 use App\Models\Cita;
 use App\Models\User;
@@ -30,6 +31,23 @@ class Correos
         }
 
         self::enviar(fn () => Mail::to($cita->user)->send(new ReservaConfirmadaMail($cita, $cambio)));
+    }
+
+    /**
+     * Mensaje del formulario de contacto, al email del centro (siempre en español).
+     * Devuelve false si no se pudo enviar, para avisar a quien escribe (aquí sí importa saberlo).
+     */
+    public static function contacto(array $datos, string $destino): bool
+    {
+        try {
+            Mail::to($destino)->locale('es')->send(new ContactoMail($datos));
+
+            return true;
+        } catch (Throwable $e) {
+            report($e);
+
+            return false;
+        }
     }
 
     private static function enviar(callable $envio): void

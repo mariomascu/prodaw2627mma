@@ -86,6 +86,8 @@ class GoogleController extends Controller
             'email'     => $email,
             'google_id' => $googleId,
             'idioma'    => app()->getLocale(),
+            // Junto al botón de Google se avisa: «Al continuar con Google aceptas la política de privacidad»
+            'privacidad_aceptada_at' => now(),
             // No usará contraseña, pero la columna es obligatoria: se guarda una aleatoria.
             // Si algún día quiere una, puede crearla con «¿Olvidaste tu contraseña?».
             'password'  => Str::random(40),

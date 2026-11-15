@@ -10,6 +10,10 @@
         </svg>
         <span>{{ __('Continuar con Google') }}</span>
     </a>
+    {{-- RGPD: quien crea la cuenta con Google no pasa por la casilla del registro; se le informa aquí --}}
+    <p class="aviso-google">{!! __('Al continuar con Google aceptas nuestra :enlace.', [
+        'enlace' => '<a href="' . route('politica-privacidad') . '" target="_blank" rel="noopener">' . e(__('política de privacidad')) . '</a>',
+    ]) !!}</p>
     @if($separador ?? true)
         <div class="separador-o"><span>{{ __('o') }}</span></div>
     @endif
@@ -19,11 +23,13 @@
         .btn-google {
             display: flex; align-items: center; justify-content: center; gap: .65rem; width: 100%;
             padding: .7rem 1rem; border: 2px solid #dadce0; border-radius: 25px; background: #fff;
-            color: #3c4043; font-family: 'Geologica', sans-serif; font-size: .95rem; font-weight: 500;
+            color: #3c4043; font-family: 'Raleway', sans-serif; font-size: .95rem; font-weight: 500;
             text-decoration: none; transition: background .18s, border-color .18s;
         }
         .btn-google:hover { background: #f7f8f8; border-color: #c6c9cc; }
         .btn-google svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+        .aviso-google { font-size: .76rem; color: #5f6b6c; text-align: center; margin-top: .5rem; }
+        .aviso-google a { color: var(--primary); }
         .separador-o { display: flex; align-items: center; gap: .75rem; margin: 1.1rem 0; color: #999; font-size: .82rem; }
         .separador-o::before, .separador-o::after { content: ''; flex: 1; height: 1px; background: #e3ecea; }
     </style>
