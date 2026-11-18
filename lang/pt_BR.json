@@ -9,6 +9,7 @@
     "Abrir mes": "Abrir mês",
     "Acceso reservado al administrador.": "Acesso restrito ao administrador.",
     "Acciones": "Ações",
+    "Aceptar": "OK",
     "Acerca de": "Sobre nós",
     "Acerca de YoguiFit": "Sobre o YoguiFit",
     "Aconsejamos hacer la reserva con varios días de antelación para poder ofrecer una disponibilidad horaria mayor.": "Recomendamos reservar com alguns dias de antecedência para podermos oferecer mais horários disponíveis.",
@@ -114,6 +115,7 @@
     "Confirm Password": "Confirmar senha",
     "Confirma (y paga, si hace falta). Te enviaremos un correo con tu código QR.": "Confirme (e pague, se for preciso). Enviaremos seu código QR por e-mail.",
     "Confirmada": "Confirmada",
+    "Confirmar": "Confirmar",
     "Confirmar cita": "Confirmar agendamento",
     "Confirmar contraseña": "Confirmar senha",
     "Confirmar reserva": "Confirmar reserva",
@@ -682,5 +684,10 @@
     "He leído y entiendo que mi plaza depende de que se alcance el grupo mínimo y de que la administradora la admita.": "Li e entendo que minha vaga depende de se atingir o grupo mínimo e de a administradora aprová-la.",
     "Para solicitar el curso confirma que has leído cómo funciona la admisión.": "Para solicitar o curso, confirme que leu como funciona a admissão.",
     "Pago seguro con": "Pagamento seguro com",
-    "Masajista haciendo un masaje linfático en piernas a paciente": "Massoterapeuta fazendo uma massagem linfática nas pernas de uma paciente"
+    "Masajista haciendo un masaje linfático en piernas a paciente": "Massoterapeuta fazendo uma massagem linfática nas pernas de uma paciente",
+    "Faltan menos de 24 horas: según nuestras condiciones, esta cita ya no se puede cancelar desde la web. Si lo necesitas, llámanos al": "Faltam menos de 24 horas: de acordo com as nossas condições, este agendamento já não pode ser cancelado pela web. Se precisar, ligue para",
+    "Ver condiciones": "Ver condições",
+    "La sesión volverá a tu bono para usarla otro día.": "A sessão voltará ao seu pacote para usá-la outro dia.",
+    "Te devolveremos el importe íntegro en la tarjeta con la que pagaste.": "Devolveremos o valor integral no cartão com que você pagou.",
+    "Puedes cancelarla hasta el :fecha a las :hora.": "Você pode cancelá-lo até :fecha às :hora."
 }

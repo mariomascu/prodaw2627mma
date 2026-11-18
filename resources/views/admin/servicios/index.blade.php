@@ -43,7 +43,7 @@
                         <td style="white-space:nowrap">
                             <a href="{{ route('admin.servicios.edit', $servicio) }}" class="btn-outline-yf btn-peq"><i class="bi bi-pencil"></i> {{ __('Editar') }}</a>
                             <form method="POST" action="{{ route('admin.servicios.destroy', $servicio) }}" style="display:inline"
-                                  onsubmit="return confirm(@js(__('¿Eliminar «:titulo»? Las citas ya hechas se conservan.', ['titulo' => $servicio->titulo])))">
+                                  data-confirmar="{{ __('¿Eliminar «:titulo»? Las citas ya hechas se conservan.', ['titulo' => $servicio->titulo]) }}" data-confirmar-peligro>
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn-peligro"><i class="bi bi-trash"></i> {{ __('Eliminar') }}</button>

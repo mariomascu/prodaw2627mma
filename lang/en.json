@@ -7,6 +7,7 @@
     "Abrir mes": "Open month",
     "Acceso reservado al administrador.": "Access restricted to the administrator.",
     "Acciones": "Actions",
+    "Aceptar": "OK",
     "Acerca de": "About us",
     "Acerca de YoguiFit": "About YoguiFit",
     "Aconsejamos hacer la reserva con varios días de antelación para poder ofrecer una disponibilidad horaria mayor.": "We recommend booking several days in advance so we can offer you more available times.",
@@ -104,6 +105,7 @@
     "Configuración": "Settings",
     "Confirma (y paga, si hace falta). Te enviaremos un correo con tu código QR.": "Confirm (and pay, if needed). We will email you your QR code.",
     "Confirmada": "Confirmed",
+    "Confirmar": "Confirm",
     "Confirmar cita": "Confirm appointment",
     "Confirmar contraseña": "Confirm password",
     "Confirmar reserva": "Confirm booking",
@@ -619,5 +621,10 @@
     "He leído y entiendo que mi plaza depende de que se alcance el grupo mínimo y de que la administradora la admita.": "I have read and understand that my place depends on the minimum group being reached and on the administrator approving it.",
     "Para solicitar el curso confirma que has leído cómo funciona la admisión.": "To request the course, confirm that you have read how admission works.",
     "Pago seguro con": "Secure payment with",
-    "Masajista haciendo un masaje linfático en piernas a paciente": "Massage therapist giving a client a lymphatic leg massage"
+    "Masajista haciendo un masaje linfático en piernas a paciente": "Massage therapist giving a client a lymphatic leg massage",
+    "Faltan menos de 24 horas: según nuestras condiciones, esta cita ya no se puede cancelar desde la web. Si lo necesitas, llámanos al": "Less than 24 hours to go: under our terms, this appointment can no longer be cancelled online. If you need to, call us on",
+    "Ver condiciones": "See terms",
+    "La sesión volverá a tu bono para usarla otro día.": "The session will go back to your pass so you can use it another day.",
+    "Te devolveremos el importe íntegro en la tarjeta con la que pagaste.": "We will refund the full amount to the card you paid with.",
+    "Puedes cancelarla hasta el :fecha a las :hora.": "You can cancel it until :fecha at :hora."
 }

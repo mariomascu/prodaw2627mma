@@ -739,6 +739,7 @@
     });
 </script>
 @include('partials.mostrar-contrasena')
+@include('partials.confirmar')
 @stack('scripts')
 </body>
 </html>

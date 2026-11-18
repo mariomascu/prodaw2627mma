@@ -92,7 +92,7 @@
                 <button type="submit" class="btn-salmon btn-peq"><i class="bi bi-calendar-plus"></i> {{ $franjas->isEmpty() ? __('Abrir mes') : __('Completar mes') }}</button>
             </form>
             @if($franjas->isNotEmpty())
-                <form method="POST" action="{{ route('admin.agenda.cerrar') }}" onsubmit="return confirm(@js(__('¿Quitar todas las horas libres de este mes? Las reservas se mantienen.')))">
+                <form method="POST" action="{{ route('admin.agenda.cerrar') }}" data-confirmar="{{ __('¿Quitar todas las horas libres de este mes? Las reservas se mantienen.') }}" data-confirmar-peligro>
                     @csrf
                     <input type="hidden" name="mes" value="{{ $mes->format('Y-m') }}">
                     <button type="submit" class="btn-peligro"><i class="bi bi-calendar-x"></i> {{ __('Quitar horas libres') }}</button>

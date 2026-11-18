@@ -261,6 +261,30 @@ class AgendaTest extends TestCase
         $this->assertSame('confirmada', Cita::first()->estado);
     }
 
+    public function test_mis_citas_muestra_hasta_cuando_se_puede_cancelar(): void
+    {
+        $this->abrirNoviembre();
+        $ana = $this->cliente();
+        $this->actingAs($ana)->post(route('reservar.store', $this->masaje()), ['inicio' => '2026-11-05 10:00', 'telefono' => '6']);
+
+        $this->actingAs($ana)->get(route('citas'))
+            ->assertSee(route('citas.cancelar', Cita::first()))
+            ->assertSee('Puedes cancelarla hasta el miércoles 4 de noviembre a las 10:00.')
+            ->assertDontSee('ya no se puede cancelar desde la web');
+    }
+
+    public function test_con_menos_de_24_horas_mis_citas_explica_que_hay_que_llamar(): void
+    {
+        $this->abrirNoviembre();
+        $ana = $this->cliente();
+        $this->actingAs($ana)->post(route('reservar.store', $this->masaje()), ['inicio' => '2026-11-02 16:00', 'telefono' => '6']);
+
+        $this->actingAs($ana)->get(route('citas'))
+            ->assertDontSee(route('citas.cancelar', Cita::first()))
+            ->assertSee('esta cita ya no se puede cancelar desde la web')
+            ->assertSee(route('terminos-condiciones'));
+    }
+
     public function test_el_admin_cancela_una_cita_y_se_libera_la_hora(): void
     {
         $this->abrirNoviembre();

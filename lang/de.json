@@ -9,6 +9,7 @@
     "Abrir mes": "Monat öffnen",
     "Acceso reservado al administrador.": "Zugriff nur für den Administrator.",
     "Acciones": "Aktionen",
+    "Aceptar": "OK",
     "Acerca de": "Über uns",
     "Acerca de YoguiFit": "Über YoguiFit",
     "Aconsejamos hacer la reserva con varios días de antelación para poder ofrecer una disponibilidad horaria mayor.": "Wir empfehlen, einige Tage im Voraus zu buchen, damit wir dir mehr freie Termine anbieten können.",
@@ -114,6 +115,7 @@
     "Confirm Password": "Passwort bestätigen",
     "Confirma (y paga, si hace falta). Te enviaremos un correo con tu código QR.": "Bestätige (und bezahle, falls nötig). Wir schicken dir deinen QR-Code per E-Mail.",
     "Confirmada": "Bestätigt",
+    "Confirmar": "Bestätigen",
     "Confirmar cita": "Termin bestätigen",
     "Confirmar contraseña": "Passwort bestätigen",
     "Confirmar reserva": "Buchung bestätigen",
@@ -682,5 +684,10 @@
     "He leído y entiendo que mi plaza depende de que se alcance el grupo mínimo y de que la administradora la admita.": "Ich habe gelesen und verstehe, dass mein Platz davon abhängt, dass die Mindestteilnehmerzahl erreicht wird und die Administratorin ihn bestätigt.",
     "Para solicitar el curso confirma que has leído cómo funciona la admisión.": "Um den Kurs anzufragen, bestätige, dass du gelesen hast, wie die Zulassung funktioniert.",
     "Pago seguro con": "Sichere Zahlung mit",
-    "Masajista haciendo un masaje linfático en piernas a paciente": "Masseurin bei einer Lymphdrainage-Massage an den Beinen einer Patientin"
+    "Masajista haciendo un masaje linfático en piernas a paciente": "Masseurin bei einer Lymphdrainage-Massage an den Beinen einer Patientin",
+    "Faltan menos de 24 horas: según nuestras condiciones, esta cita ya no se puede cancelar desde la web. Si lo necesitas, llámanos al": "Es sind weniger als 24 Stunden: Laut unseren Bedingungen kann dieser Termin nicht mehr online storniert werden. Falls nötig, ruf uns an unter",
+    "Ver condiciones": "Bedingungen ansehen",
+    "La sesión volverá a tu bono para usarla otro día.": "Die Sitzung wird deiner Karte wieder gutgeschrieben, damit du sie an einem anderen Tag nutzen kannst.",
+    "Te devolveremos el importe íntegro en la tarjeta con la que pagaste.": "Wir erstatten dir den vollen Betrag auf die Karte, mit der du bezahlt hast.",
+    "Puedes cancelarla hasta el :fecha a las :hora.": "Du kannst ihn bis :fecha um :hora stornieren."
 }

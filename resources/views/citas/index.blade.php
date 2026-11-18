@@ -36,6 +36,7 @@
     .cita-meta { font-size: .85rem; color: #777; display: flex; gap: .4rem 1rem; flex-wrap: wrap; }
     .cita-meta span { display: flex; align-items: center; gap: .3rem; }
     .cita-aviso { margin-top: .6rem; font-size: .84rem; background: #fff7e6; color: #8a5a00; border-radius: 8px; padding: .45rem .75rem; }
+    .cita-plazo { margin-top: .45rem; font-size: .78rem; color: #777; }
     .cita-acciones { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
     .cita-acciones .btn-outline-yf, .cita-acciones .btn-cancelar, .cita-acciones .btn-qr { font-size: .82rem; padding: .4rem .95rem; }
 
@@ -179,6 +180,16 @@
                 </div>
             @endif
 
+            @if($cita->cancelacionFueraDePlazo())
+                @php $telefonoCentro = \App\Models\Ajuste::valor('centro_telefono'); @endphp
+                <div class="cita-aviso">
+                    <i class="bi bi-info-circle"></i>
+                    {{ __('Faltan menos de 24 horas: según nuestras condiciones, esta cita ya no se puede cancelar desde la web. Si lo necesitas, llámanos al') }}
+                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $telefonoCentro) }}" style="color:inherit;font-weight:600">{{ $telefonoCentro }}</a>.
+                    <a href="{{ route('terminos-condiciones') }}" style="color:inherit">{{ __('Ver condiciones') }}</a>
+                </div>
+            @endif
+
             @if($cita->validada_at)
                 <div class="cita-meta" style="margin-top:.4rem;color:var(--primary)"><span><i class="bi bi-patch-check-fill"></i> {{ __('Sesión realizada el :fecha', ['fecha' => $cita->validada_at->format('d/m/Y H:i')]) }}</span></div>
             @endif
@@ -210,13 +221,27 @@
                     </button>
                 @endif
                 @if($cita->sePuedeCancelar())
+                    @php
+                        $avisoCancelar = __('¿Seguro que quieres cancelar esta cita?');
+                        if ($cita->bono_id) {
+                            $avisoCancelar .= "\n" . __('La sesión volverá a tu bono para usarla otro día.');
+                        } elseif ($cita->pago?->estado === 'pagado') {
+                            $avisoCancelar .= "\n" . __('Te devolveremos el importe íntegro en la tarjeta con la que pagaste.');
+                        }
+                    @endphp
                     <form method="POST" action="{{ route('citas.cancelar', $cita) }}"
-                          onsubmit="return confirm(@js(__('¿Seguro que quieres cancelar esta cita?')))">
+                          data-confirmar="{{ $avisoCancelar }}" data-confirmar-peligro>
                         @csrf
                         <button type="submit" class="btn-cancelar"><i class="bi bi-x-circle"></i> {{ __('Cancelar cita') }}</button>
                     </form>
                 @endif
             </div>
+            @if($cita->sePuedeCancelar() && ! $cita->esperandoPago())
+                <p class="cita-plazo"><i class="bi bi-clock-history"></i> {{ __('Puedes cancelarla hasta el :fecha a las :hora.', [
+                    'fecha' => $cita->limiteCancelacion()->translatedFormat('l j \d\e F'),
+                    'hora'  => $cita->limiteCancelacion()->format('H:i'),
+                ]) }}</p>
+            @endif
             @endif
         </div>
 
