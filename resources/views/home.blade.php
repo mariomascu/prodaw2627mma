@@ -328,7 +328,7 @@
         .acceso + .acceso { border-left: 0; border-top: 1px solid var(--selected-bg); }
     }
     @media (max-width: 768px) {
-        .hero-slider { height: clamp(560px, 88vh, 720px); }
+        .hero-slider { height: clamp(460px, calc(88vh - 100px), 620px); } /* 100px menos que antes: clamp(560px, 88vh, 720px) */
         .slide::after { background: linear-gradient(0deg, rgba(18,52,55,.95) 0%, rgba(18,52,55,.75) 50%, rgba(18,52,55,.2) 100%); }
         .slide img { object-position: var(--foco-movil, var(--foco, center)); } /* encuadre propio para el móvil */
         .slide-contenido { justify-content: flex-end; padding: 0 1rem 7.5rem; }

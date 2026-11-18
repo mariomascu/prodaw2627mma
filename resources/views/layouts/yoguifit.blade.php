@@ -266,10 +266,31 @@
         @media(max-width: 900px) {
             .nav-links, .nav-auth { display: none; }
         }
+        .btn-menu .icono-hamburguesa { display: none; }
+        .menu-idiomas { display: none; }
         @media(max-width: 768px) {
             .btn-menu .btn-menu-texto { display: none; }
             .btn-menu { padding: .45rem .6rem; }
+            /* En el móvil el botón es siempre la hamburguesa (con sesión, en escritorio, se ve el usuario) */
+            .btn-menu .icono-usuario { display: none; }
+            .btn-menu .icono-hamburguesa { display: inline-block; }
+            /* El selector de idioma sale de la barra y pasa al menú lateral */
+            .header-derecha > .idioma-selector { display: none; }
+            .menu-idiomas { display: block; }
         }
+        .menu-idiomas .bandera { width: 1.2rem; height: auto; border-radius: 2px; }
+        .menu-idiomas-desplegable summary {
+            list-style: none; cursor: pointer; display: flex; align-items: center; gap: .7rem;
+            margin: .25rem 1.25rem; padding: .55rem .85rem; border: 1px solid var(--selected-bg); border-radius: 10px;
+            color: var(--primary-dark); font-size: .92rem;
+        }
+        .menu-idiomas-desplegable summary::-webkit-details-marker { display: none; }
+        .menu-idiomas-desplegable summary:hover { background: var(--selected-bg); }
+        .menu-idiomas-desplegable .flecha { margin-left: auto; color: var(--primary); transition: transform .2s; }
+        .menu-idiomas-desplegable[open] .flecha { transform: rotate(180deg); }
+        .menu-idiomas-desplegable[open] summary { border-color: var(--primary-alt); }
+        .menu-cuerpo .menu-idiomas-desplegable a { padding-left: 2.1rem; }
+        .menu-cuerpo .menu-idiomas a.activo i { margin-left: auto; width: auto; }
 
         /* ──────── DIVIDER ──────── */
         .divider-teal {
@@ -319,15 +340,29 @@
         /* Banner con foto de fondo: <div class="page-banner con-foto" style="--foto: url(...)">
            El degradado verde va encima de la foto para que el texto blanco se lea (contraste AA) */
         .page-banner.con-foto {
-            background:
-                linear-gradient(135deg, rgba(18,52,55,.82) 0%, rgba(18,52,55,.6) 50%, rgba(47,122,129,.4) 100%),
-                var(--foto) center / cover no-repeat;
-            background-blend-mode: normal; /* las fotos no se multiplican (solo el mandala del banner normal) */
+            background: var(--primary-dark); /* mientras carga la foto */
+            isolation: isolate; /* las capas ::before y ::after (z-index negativo) quedan dentro del banner, bajo el texto */
             /* Más alto que el banner normal para que se vea la foto; el título queda centrado en vertical */
             min-height: clamp(360px, 52vh, 520px);
             display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
             padding-bottom: 3.5rem;
         }
+        /* Capa de la foto, con efecto Ken Burns (zoom lento de ida y vuelta) y parallax:
+           al bajar, el script del final le da --parallax y la foto se desplaza más despacio que la página.
+           Sobra un 12 % por arriba y por abajo para que al moverse nunca se vea el borde. */
+        .page-banner.con-foto::before {
+            content: ''; position: absolute; inset: -12% 0; z-index: -2;
+            background: var(--foto) center / cover no-repeat;
+            translate: 0 var(--parallax, 0px);
+            animation: banner-ken-burns 22s ease-in-out infinite alternate;
+            will-change: transform, translate;
+        }
+        /* Degradado verde sobre la foto para que el texto blanco se lea (contraste AA) */
+        .page-banner.con-foto::after {
+            content: ''; position: absolute; inset: 0; z-index: -1;
+            background: linear-gradient(135deg, rgba(18,52,55,.82) 0%, rgba(18,52,55,.6) 50%, rgba(47,122,129,.4) 100%);
+        }
+        @keyframes banner-ken-burns { from { scale: 1.02; } to { scale: 1.14; } }
 
         /* ──────── MARCA DE AGUA DEL LOGOTIPO ────────
            public/img/fondo_dialog.webp: las piedras del logo cortadas por la mitad, pegadas al borde izquierdo
@@ -470,6 +505,8 @@
                 padding-top: calc(2.25rem + var(--alto-nav));
             }
             .page-banner p { font-size: .95rem; }
+            /* Banner con foto: 100px menos que en escritorio (y menos margen abajo para que quepa) */
+            .page-banner.con-foto { min-height: clamp(260px, calc(52vh - 100px), 420px); padding-bottom: 1.75rem; }
             .container { padding: 0 1rem; }
             .section { padding-top: 2rem; padding-bottom: 2rem; }
             .texto-largo { padding: 2.5rem 1.25rem 3.5rem; }
@@ -520,7 +557,8 @@
         {{-- Botón que abre el menú lateral --}}
         <button type="button" class="btn-menu" id="abrirMenu" aria-label="{{ __('Abrir menú') }}" aria-controls="menuLateral" aria-expanded="false">
             @auth
-                <i class="bi bi-person-circle"></i>
+                <i class="bi bi-person-circle icono-usuario"></i>
+                <i class="bi bi-list icono-hamburguesa"></i>
                 <span class="btn-menu-texto">{{ Str::limit(Auth::user()->name, 18) }}</span>
             @else
                 <i class="bi bi-list"></i>
@@ -572,6 +610,28 @@
         <a href="{{ route('contacto') }}"><i class="bi bi-telephone"></i> {{ __('Contacto') }}</a>
         <a href="{{ route('donde-estamos') }}"><i class="bi bi-geo-alt"></i> {{ __('Dónde estamos') }}</a>
         <a href="{{ route('acerca-de') }}"><i class="bi bi-info-circle"></i> {{ __('Acerca de') }}</a>
+
+        {{-- Idioma: solo en el móvil (en pantallas grandes está en la barra) --}}
+        @php $idiomasMenu = \App\Models\Ajuste::idiomasActivos(); @endphp
+        @if(count($idiomasMenu) > 1)
+            <div class="menu-idiomas">
+                <div class="menu-seccion">{{ __('Idioma') }}</div>
+                {{-- Desplegable sin JavaScript: cerrado muestra el idioma actual --}}
+                <details class="menu-idiomas-desplegable">
+                    <summary>
+                        <img src="{{ \App\Models\Ajuste::bandera(app()->getLocale()) }}" alt="" class="bandera">
+                        {{ $idiomasMenu[app()->getLocale()] ?? Str::upper(app()->getLocale()) }}
+                        <i class="bi bi-chevron-down flecha" aria-hidden="true"></i>
+                    </summary>
+                    @foreach($idiomasMenu as $codigo => $nombre)
+                        <a href="{{ route('idioma', $codigo) }}" class="{{ app()->getLocale() === $codigo ? 'activo' : '' }}" @if(app()->getLocale() === $codigo) aria-current="true" @endif>
+                            <img src="{{ \App\Models\Ajuste::bandera($codigo) }}" alt="" class="bandera"> {{ $nombre }}
+                            @if(app()->getLocale() === $codigo) <i class="bi bi-check-lg"></i> @endif
+                        </a>
+                    @endforeach
+                </details>
+            </div>
+        @endif
     </nav>
 
     <div class="menu-pie">
@@ -702,6 +762,23 @@
     if ('ResizeObserver' in window) new ResizeObserver(medirBarra).observe(barra);
     actualizarBarra();
     medirBarra();
+
+    // Parallax de los banners con foto: la foto baja a un 35 % de la velocidad del scroll.
+    // Solo mientras el banner se ve, y nunca si el sistema pide «reducir movimiento».
+    const bannerFoto = document.querySelector('.page-banner.con-foto');
+    if (bannerFoto && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let pendienteParallax = false;
+        const moverFoto = () => {
+            pendienteParallax = false;
+            const caja = bannerFoto.getBoundingClientRect();
+            if (caja.bottom < 0 || caja.top > innerHeight) return;
+            bannerFoto.style.setProperty('--parallax', (Math.max(-caja.top, 0) * 0.35).toFixed(1) + 'px');
+        };
+        window.addEventListener('scroll', () => {
+            if (!pendienteParallax) { pendienteParallax = true; requestAnimationFrame(moverFoto); }
+        }, { passive: true });
+        moverFoto();
+    }
 
     // Abrir y cerrar el menú lateral
     const botonMenu = document.getElementById('abrirMenu');
