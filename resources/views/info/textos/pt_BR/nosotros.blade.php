@@ -1,4 +1,4 @@
-{{-- Texto de «Acerca de» (pt_BR). Tres bloques; el diseño está en resources/views/info/acerca_de.blade.php --}}
+{{-- Texto de «Nosotros» (pt_BR). Tres bloques; el diseño está en resources/views/info/nosotros.blade.php --}}
 <section class="acerca-quien" aria-labelledby="acerca-quien">
     <h2 id="acerca-quien">Quem sou eu</h2>
     <p class="acerca-entradilla">Meu nome é Vanessa, sou brasileira, moro na Espanha há 18 anos e sempre fui muito ligada ao esporte e à massagem tailandesa.</p>

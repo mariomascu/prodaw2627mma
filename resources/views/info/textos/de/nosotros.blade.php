@@ -1,4 +1,4 @@
-{{-- Texto de «Acerca de» (de). Tres bloques; el diseño está en resources/views/info/acerca_de.blade.php --}}
+{{-- Texto de «Nosotros» (de). Tres bloques; el diseño está en resources/views/info/nosotros.blade.php --}}
 <section class="acerca-quien" aria-labelledby="acerca-quien">
     <h2 id="acerca-quien">Wer ich bin</h2>
     <p class="acerca-entradilla">Ich heiße Vanessa, bin Brasilianerin und lebe seit 18 Jahren in Spanien. Sport und Thai-Massage begleiten mich schon mein ganzes Leben.</p>

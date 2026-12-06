@@ -90,6 +90,12 @@ class HomeController extends Controller
         return view('info.donde_estamos');
     }
 
+    public function nosotros()
+    {
+        return view('info.nosotros');
+    }
+
+    // Datos del proyecto: alumno, centro y curso
     public function acercaDe()
     {
         return view('info.acerca_de');

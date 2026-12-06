@@ -206,6 +206,9 @@
         .btn-menu:hover { background: rgba(255,255,255,.2); }
         .btn-menu i { font-size: 1.15rem; }
         .btn-escaner { text-decoration: none; padding: .45rem .6rem; }
+        /* Botón de ayuda: círculo con «?» en escritorio; en el móvil, el texto «Ayuda» */
+        .btn-ayuda { width: 2.2rem; height: 2.2rem; padding: 0; justify-content: center; border-radius: 50%; }
+        .btn-ayuda .btn-ayuda-texto { display: none; }
 
         /* ──────── MENÚ LATERAL ──────── */
         .menu-fondo {
@@ -263,7 +266,13 @@
         }
         .menu-salir:hover { background: #fde8e8; }
 
-        @media(max-width: 900px) {
+        /* Pantallas medianas: enlaces más juntos para que quepan todos en la barra */
+        @media(max-width: 1200px) {
+            .nav-links a { padding: .5rem .7rem; letter-spacing: .08em; }
+            .nav-auth a { white-space: nowrap; }
+        }
+        /* Por debajo de 1024 px los enlaces pasan al menú lateral */
+        @media(max-width: 1023px) {
             .nav-links, .nav-auth { display: none; }
         }
         .btn-menu .icono-hamburguesa { display: none; }
@@ -274,6 +283,9 @@
             /* En el móvil el botón es siempre la hamburguesa (con sesión, en escritorio, se ve el usuario) */
             .btn-menu .icono-usuario { display: none; }
             .btn-menu .icono-hamburguesa { display: inline-block; }
+            .btn-ayuda { width: auto; height: auto; padding: .45rem .8rem; border-radius: 20px; }
+            .btn-ayuda i { display: none; }
+            .btn-ayuda .btn-ayuda-texto { display: inline; }
             /* El selector de idioma sale de la barra y pasa al menú lateral */
             .header-derecha > .idioma-selector { display: none; }
             .menu-idiomas { display: block; }
@@ -525,6 +537,7 @@
     <div class="nav-links">
         <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}" @if(request()->routeIs('home')) aria-current="page" @endif>{{ __('Inicio') }}</a>
         <a href="{{ route('servicios') }}" class="{{ request()->routeIs('servicios') ? 'active' : '' }}" @if(request()->routeIs('servicios')) aria-current="page" @endif>{{ __('Servicios') }}</a>
+        <a href="{{ route('nosotros') }}" class="{{ request()->routeIs('nosotros') ? 'active' : '' }}" @if(request()->routeIs('nosotros')) aria-current="page" @endif>{{ __('Nosotros') }}</a>
         @auth
         <a href="{{ route('citas') }}" class="{{ request()->routeIs('citas') ? 'active' : '' }}" @if(request()->routeIs('citas')) aria-current="page" @endif>{{ __('Mis citas') }}</a>
         @if(Auth::user()->is_admin)
@@ -553,6 +566,12 @@
                 </a>
             @endif
         @endauth
+
+        {{-- Ayuda: «?» en escritorio y el texto «Ayuda» en el móvil. Abre el popup de partials/ayuda --}}
+        <button type="button" class="btn-menu btn-ayuda" id="abrirAyuda" title="{{ __('Ayuda') }}" aria-haspopup="dialog" aria-controls="yfAyuda">
+            <i class="bi bi-question-lg" aria-hidden="true"></i>
+            <span class="btn-ayuda-texto">{{ __('Ayuda') }}</span>
+        </button>
 
         {{-- Botón que abre el menú lateral --}}
         <button type="button" class="btn-menu" id="abrirMenu" aria-label="{{ __('Abrir menú') }}" aria-controls="menuLateral" aria-expanded="false">
@@ -609,7 +628,8 @@
         <div class="menu-seccion">{{ __('Información') }}</div>
         <a href="{{ route('contacto') }}"><i class="bi bi-telephone"></i> {{ __('Contacto') }}</a>
         <a href="{{ route('donde-estamos') }}"><i class="bi bi-geo-alt"></i> {{ __('Dónde estamos') }}</a>
-        <a href="{{ route('acerca-de') }}"><i class="bi bi-info-circle"></i> {{ __('Acerca de') }}</a>
+        <a href="{{ route('nosotros') }}" class="{{ request()->routeIs('nosotros') ? 'activo' : '' }}"><i class="bi bi-people"></i> {{ __('Nosotros') }}</a>
+        <a href="{{ route('acerca-de') }}" class="{{ request()->routeIs('acerca-de') ? 'activo' : '' }}"><i class="bi bi-info-circle"></i> {{ __('Acerca de') }}</a>
 
         {{-- Idioma: solo en el móvil (en pantallas grandes está en la barra) --}}
         @php $idiomasMenu = \App\Models\Ajuste::idiomasActivos(); @endphp
@@ -698,6 +718,7 @@
             <div>
                 <h2>{{ __('Información') }}</h2>
                 <ul>
+                    <li><a href="{{ route('nosotros') }}">{{ __('Nosotros') }}</a></li>
                     <li><a href="{{ route('acerca-de') }}">{{ __('Acerca de') }}</a></li>
                     <li><a href="{{ route('contacto') }}">{{ __('Contacto') }}</a></li>
                     <li><a href="{{ route('donde-estamos') }}">{{ __('Dónde estamos') }}</a></li>
@@ -817,6 +838,7 @@
 </script>
 @include('partials.mostrar-contrasena')
 @include('partials.confirmar')
+@include('partials.ayuda')
 @stack('scripts')
 </body>
 </html>

@@ -73,7 +73,7 @@ class PrivacidadYPortadaTest extends TestCase
     public function test_las_paginas_legales_se_ven_en_los_cuatro_idiomas(): void
     {
         foreach (['es', 'en', 'de', 'pt_BR'] as $idioma) {
-            foreach (['aviso-legal', 'politica-privacidad', 'terminos-condiciones', 'acerca-de'] as $pagina) {
+            foreach (['aviso-legal', 'politica-privacidad', 'terminos-condiciones', 'nosotros', 'acerca-de'] as $pagina) {
                 $this->withSession(['idioma' => $idioma])->get('/' . $pagina)
                     ->assertOk()
                     ->assertDontSee('Undefined variable');

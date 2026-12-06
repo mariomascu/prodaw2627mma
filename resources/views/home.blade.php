@@ -381,7 +381,7 @@
                         {{ $d['boton'] }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
                     </a>
                     @if($i === 0)
-                    <a href="{{ route('acerca-de') }}" class="btn-hero btn-hero-secundario">{{ __('Conócenos') }}</a>
+                    <a href="{{ route('nosotros') }}" class="btn-hero btn-hero-secundario">{{ __('Conócenos') }}</a>
                     @endif
                 </div>
             </div>
@@ -504,7 +504,7 @@
                     <p>{{ __('Aconsejamos reservar con varios días de antelación para tener más horas disponibles.') }}</p>
                 </div>
             </div>
-            <a href="{{ route('acerca-de') }}" class="enlace-flecha">{{ __('Conoce nuestra historia') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <a href="{{ route('nosotros') }}" class="enlace-flecha">{{ __('Conoce nuestra historia') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>
     </div>
 </section>

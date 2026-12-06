@@ -114,7 +114,7 @@ class TraduccionesTest extends TestCase
     public function test_las_paginas_largas_existen_en_todos_los_idiomas(): void
     {
         foreach (['es', ...self::IDIOMAS] as $idioma) {
-            foreach (['acerca_de', 'aviso_legal', 'politica_privacidad', 'terminos_condiciones'] as $pagina) {
+            foreach (['nosotros', 'aviso_legal', 'politica_privacidad', 'terminos_condiciones'] as $pagina) {
                 $this->assertFileExists(resource_path("views/info/textos/$idioma/$pagina.blade.php"));
             }
         }

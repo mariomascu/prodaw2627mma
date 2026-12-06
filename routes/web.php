@@ -79,6 +79,7 @@ Route::get('/niveles', [HomeController::class, 'niveles'])->name('niveles');
 Route::get('/contacto', [ContactoController::class, 'index'])->name('contacto');
 Route::post('/contacto', [ContactoController::class, 'enviar'])->name('contacto.enviar')->middleware('throttle:5,1');
 Route::get('/donde-estamos', [HomeController::class, 'dondeEstamos'])->name('donde-estamos');
+Route::get('/nosotros', [HomeController::class, 'nosotros'])->name('nosotros');
 Route::get('/acerca-de', [HomeController::class, 'acercaDe'])->name('acerca-de');
 Route::get('/aviso-legal', [HomeController::class, 'avisoLegal'])->name('aviso-legal');
 Route::get('/politica-privacidad', [HomeController::class, 'politicaPrivacidad'])->name('politica-privacidad');
