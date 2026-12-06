@@ -127,6 +127,7 @@
                                     <span class="hora {{ $franja->ocupacion->solicitud_cambio_id ? 'hora-apartada' : 'hora-reservada' }}">{{ $franja->inicio->format('H:i') }}</span>
                                     <span class="hora-detalle {{ $franja->ocupacion->solicitud_cambio_id ? 'hora-detalle-apartada' : '' }}" title="{{ $cita->user->name ?? $cita->nombre }} · {{ $cita->servicio->titulo ?? '' }}">
                                         @if($cita->user)
+                                            @include('partials.insignia', ['nivel' => $cita->user->nivel($cita->user->sesiones), 'tamano' => 'mini'])
                                             <a href="{{ route('admin.clientes.show', $cita->user) }}">{{ $cita->user->name }}</a>
                                         @else
                                             {{ $cita->nombre }}

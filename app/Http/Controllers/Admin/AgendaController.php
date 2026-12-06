@@ -16,8 +16,14 @@ class AgendaController extends Controller
     {
         $mes = $this->mes($request);
 
-        // Franjas del mes con quién las ocupa, agrupadas por día
-        $franjas = Franja::with('ocupacion.cita.user', 'ocupacion.cita.servicio')
+        // Franjas del mes con quién las ocupa, agrupadas por día.
+        // Se cuentan las sesiones de cada cliente en la misma consulta para mostrar su nivel.
+        $franjas = Franja::with([
+                'ocupacion.cita.servicio',
+                'ocupacion.cita.user' => fn ($q) => $q->withCount([
+                    'citas as sesiones' => fn ($c) => $c->where('estado', '!=', 'cancelada'),
+                ]),
+            ])
             ->whereBetween('inicio', [$mes->copy()->startOfMonth(), $mes->copy()->endOfMonth()])
             ->orderBy('inicio')
             ->get()

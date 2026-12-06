@@ -32,6 +32,8 @@
     .insignia-silver { background: #f1f4f5; border-color: #ccd3d7; color: #56626a; }
     .insignia-gold   { background: #faf4e1; border-color: #e6cf85; color: #7a5c00; }
     .insignia.grande { font-size: .95rem; padding: .35rem 1rem .35rem .75rem; }
+    /* Versión pequeña para las filas de la agenda */
+    .insignia.mini { font-size: .68rem; padding: 0 .45rem 0 .3rem; gap: .2rem; margin-right: .3rem; vertical-align: 1px; }
 </style>
 @endpush
 @endonce
